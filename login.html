@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PayNRoll - Login</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/daisyui@3.9.4/dist/full.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#9B0000",
+              secondary: "#F5F5F5",
+              background: "#f8f0f0",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+      body {
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Modern Gradient Background */
+      .animated-background {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -2;
+        background: linear-gradient(
+          135deg,
+          #1a0000 0%,
+          #4a0000 25%,
+          #9b0000 50%,
+          #4a0000 75%,
+          #1a0000 100%
+        );
+      }
+
+      @keyframes gradientShift {
+        0%,
+        100% {
+          background-position: 0% 50%;
+        }
+        25% {
+          background-position: 100% 50%;
+        }
+        50% {
+          background-position: 100% 100%;
+        }
+        75% {
+          background-position: 0% 100%;
+        }
+      }
+
+      /* Mesh Gradient Overlay */
+      .mesh-gradient {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background: radial-gradient(
+            at 20% 30%,
+            rgba(155, 0, 0, 0.3) 0px,
+            transparent 50%
+          ),
+          radial-gradient(
+            at 80% 20%,
+            rgba(255, 255, 255, 0.1) 0px,
+            transparent 50%
+          ),
+          radial-gradient(at 40% 70%, rgba(155, 0, 0, 0.2) 0px, transparent 50%),
+          radial-gradient(
+            at 90% 80%,
+            rgba(255, 255, 255, 0.08) 0px,
+            transparent 50%
+          );
+        animation: meshMove 20s ease infinite;
+      }
+
+      @keyframes meshMove {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.8;
+          transform: scale(1.1);
+        }
+      }
+
+      /* Floating Orbs */
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.15;
+        animation: float 20s ease-in-out infinite;
+      }
+
+      .orb-1 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, #ff0000, transparent);
+        top: -200px;
+        left: -200px;
+        animation-delay: 0s;
+      }
+
+      .orb-2 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, #ffffff, transparent);
+        bottom: -250px;
+        right: -250px;
+        animation-delay: -7s;
+      }
+
+      .orb-3 {
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, #9b0000, transparent);
+        top: 50%;
+        left: 50%;
+        animation-delay: -14s;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        33% {
+          transform: translate(100px, -50px) scale(1.1);
+        }
+        66% {
+          transform: translate(-50px, 100px) scale(0.9);
+        }
+      }
+
+      /* Grid Pattern */
+      .grid-pattern {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background-image: linear-gradient(
+            rgba(255, 255, 255, 0.03) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 50px 50px;
+        animation: gridScroll 30s linear infinite;
+      }
+
+      @keyframes gridScroll {
+        0% {
+          transform: translate(0, 0);
+        }
+        100% {
+          transform: translate(50px, 50px);
+        }
+      }
+
+      /* Enhanced Role Cards */
+      .role-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .role-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      .role-card:hover::before {
+        left: 100%;
+      }
+
+      .role-card:hover {
+        transform: translateX(8px);
+        box-shadow: -5px 5px 30px rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .role-card.selected {
+        border-color: white;
+        background: rgba(255, 255, 255, 0.15) !important;
+        transform: translateX(8px);
+        box-shadow: -5px 5px 30px rgba(255, 255, 255, 0.3),
+          inset 0 0 20px rgba(255, 255, 255, 0.1);
+      }
+
+      .role-card.selected::after {
+        content: "✓";
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 24px;
+        color: white;
+        animation: checkmark 0.3s ease;
+      }
+
+      @keyframes checkmark {
+        0% {
+          transform: translateY(-50%) scale(0);
+        }
+        50% {
+          transform: translateY(-50%) scale(1.2);
+        }
+        100% {
+          transform: translateY(-50%) scale(1);
+        }
+      }
+
+      /* Login Container */
+      .login-container {
+        animation: fadeInUp 1s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(60px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Glass Card Effect */
+      .glass-card {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(30px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3),
+          0 0 100px rgba(155, 0, 0, 0.1),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+      }
+
+      /* Enhanced Input Fields */
+      .input-field {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid #e5e7eb;
+        background: #fafafa;
+      }
+
+      .input-field:focus {
+        border-color: #9b0000;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(155, 0, 0, 0.08),
+          0 8px 16px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+      }
+
+      /* Enhanced Button */
+      .btn-primary {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        background: linear-gradient(135deg, #9b0000 0%, #7a0000 100%);
+        box-shadow: 0 10px 30px rgba(155, 0, 0, 0.3);
+      }
+
+      .btn-primary::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+      }
+
+      .btn-primary:hover::before {
+        width: 500px;
+        height: 500px;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(155, 0, 0, 0.4);
+      }
+
+      .btn-primary:active {
+        transform: translateY(-1px);
+      }
+
+      /* Logo Animation */
+      .logo-container {
+        animation: logoFloat 4s ease-in-out infinite;
+        position: relative;
+      }
+
+      .logo-container::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(155, 0, 0, 0.2), transparent);
+        animation: pulse-ring 3s ease-out infinite;
+      }
+
+      @keyframes logoFloat {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        25% {
+          transform: translateY(-8px) rotate(-2deg);
+        }
+        75% {
+          transform: translateY(-8px) rotate(2deg);
+        }
+      }
+
+      @keyframes pulse-ring {
+        0% {
+          transform: translate(-50%, -50%) scale(0.8);
+          opacity: 0.5;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1.5);
+          opacity: 0;
+        }
+      }
+
+      /* Role Icon Animation */
+      .role-icon {
+        display: inline-block;
+        transition: transform 0.3s ease;
+        font-size: 24px;
+      }
+
+      .role-card:hover .role-icon {
+        animation: bounce 0.6s ease;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+
+      /* Selected Role Display */
+      .selected-role-display {
+        animation: slideDown 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        border-left: 4px solid #9b0000;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Shimmer Effect */
+      @keyframes shimmer {
+        0% {
+          background-position: -1000px 0;
+        }
+        100% {
+          background-position: 1000px 0;
+        }
+      }
+
+      .shimmer {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.1),
+          transparent
+        );
+        background-size: 1000px 100%;
+        animation: shimmer 3s infinite;
+      }
+
+      /* Sidebar Gradient Enhancement */
+      .sidebar-gradient {
+        background: linear-gradient(
+          135deg,
+          #9b0000 0%,
+          #7a0000 50%,
+          #5a0000 100%
+        );
+        position: relative;
+      }
+
+      .sidebar-gradient::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        opacity: 0.5;
+      }
+
+      /* Responsive improvements */
+      @media (max-width: 768px) {
+        .role-card:hover {
+          transform: translateX(0) scale(1.02);
+        }
+      }
+    </style>
+  </head>
+  <body class="flex items-center justify-center p-4">
+    <!-- Background Layers -->
+    <div class="animated-background"></div>
+    <div class="mesh-gradient"></div>
+    <div class="grid-pattern"></div>
+
+    <!-- Floating Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="login-container w-full max-w-5xl px-4 py-8">
+      <!-- Logo -->
+      <div class="text-center mb-8">
+        <div class="flex justify-center mb-5 logo-container">
+          <div
+            class="w-20 h-20 rounded-full shadow-2xl bg-gradient-to-br from-primary via-red-800 to-red-900 flex items-center justify-center relative z-10 border-4 border-white overflow-hidden"
+          >
+            <img
+              src="src/images/school_logo.png"
+              alt="School Logo"
+              class="w-full h-full object-cover rounded-full"
+            />
+          </div>
+        </div>
+        <h1 class="text-4xl font-extrabold mb-2 tracking-tight">
+          <span
+            class="bg-gradient-to-r from-white via-red-50 to-white bg-clip-text text-transparent drop-shadow-2xl"
+            >PayNRoll</span
+          >
+        </h1>
+        <p class="text-white text-base font-medium drop-shadow-lg">
+          University Payroll Management System
+        </p>
+      </div>
+
+      <!-- Main Card -->
+      <div class="glass-card rounded-3xl overflow-hidden">
+        <div class="md:flex">
+          <!-- Left: Roles -->
+          <div
+            class="md:w-2/5 sidebar-gradient p-8 text-white relative overflow-hidden"
+          >
+            <div class="relative z-10">
+              <h2 class="text-2xl font-bold mb-2">Select Your Role</h2>
+              <p class="mb-6 text-red-100 text-base font-light">
+                Choose your account type to continue
+              </p>
+              <div class="space-y-3" id="role-selection">
+                <div
+                  class="role-card rounded-xl p-4 flex items-center gap-3"
+                  data-role="Student"
+                >
+                  <span class="role-icon text-2xl">🎓</span>
+                  <span class="text-base font-semibold">Student</span>
+                </div>
+                <div
+                  class="role-card rounded-xl p-4 flex items-center gap-3"
+                  data-role="super_admin"
+                >
+                  <span class="role-icon text-2xl">👑</span>
+                  <span class="text-base font-semibold">Registrar Admin</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Login -->
+          <div class="md:w-3/5 p-8 bg-white">
+            <div class="max-w-md mx-auto">
+              <h2 class="text-3xl font-bold text-gray-900 mb-2">
+                Welcome Back
+              </h2>
+              <p class="text-gray-500 mb-6 text-base">
+                Please login to your account
+              </p>
+
+              <!-- Role Display -->
+              <div
+                class="mb-6 p-4 rounded-xl hidden selected-role-display shadow-sm"
+                id="selected-role-display"
+              >
+                <p class="text-xs text-gray-600 font-semibold mb-1">
+                  Logging in as:
+                </p>
+                <p
+                  class="text-lg font-bold text-primary"
+                  id="selected-role-text"
+                >
+                  Student
+                </p>
+              </div>
+
+              <!-- Login Form -->
+              <form id="login-form" class="space-y-5">
+                <div>
+                  <label
+                    for="login-identifier"
+                    id="identifier-label"
+                    class="block text-sm font-bold text-gray-700 mb-2"
+                    >User ID / Student Number</label
+                  >
+                  <input
+                    type="text"
+                    id="login-identifier"
+                    class="input-field w-full px-4 py-3 border rounded-xl focus:outline-none text-base"
+                    placeholder="Enter your ID"
+                    required
+                  />
+                </div>
+                <div>
+                  <label
+                    for="password"
+                    class="block text-sm font-bold text-gray-700 mb-2"
+                    >Password</label
+                  >
+                  <input
+                    type="password"
+                    id="password"
+                    class="input-field w-full px-4 py-3 border rounded-xl focus:outline-none text-base"
+                    placeholder="Enter your password"
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="btn-primary w-full text-white font-bold py-3.5 rounded-xl transition duration-300 text-base relative z-10"
+                >
+                  Sign In →
+                </button>
+              </form>
+
+              <div class="mt-6 text-center">
+                <p class="text-sm text-gray-500">
+                  Don't have an account?
+                  <a
+                    href="#"
+                    class="text-primary hover:underline font-bold ml-1"
+                    >Contact Administrator</a
+                  >
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div
+        class="text-center mt-6 text-white text-sm font-medium drop-shadow-lg"
+      >
+        &copy; 2025 PayNRoll. All rights reserved.
+      </div>
+    </div>
+
+    <script>
+      // Initialize Supabase
+      const supabase = window.supabase.createClient(
+        "https://zlmrtqwyiqzcyhftplhz.supabase.co",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsbXJ0cXd5aXF6Y3loZnRwbGh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDk1NTk2MzYsImV4cCI6MjA2NTEzNTYzNn0.1JUEPNsXEpEtvceV2z9lgDVhlLdPzYwgpQ48OU5ewsU"
+      );
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const roleCards = document.querySelectorAll(".role-card");
+        const selectedRoleDisplay = document.getElementById(
+          "selected-role-display"
+        );
+        const selectedRoleText = document.getElementById("selected-role-text");
+        const identifierInput = document.getElementById("login-identifier");
+        const identifierLabel = document.getElementById("identifier-label");
+        const loginForm = document.getElementById("login-form");
+
+        let selectedRole = "Student";
+
+        const roleNames = {
+          Student: "Student",
+          "dept-head": "Department Head",
+          admin: "Admin",
+          super_admin: "Registrar Admin",
+        };
+
+        // Role selection
+        roleCards.forEach((card) => {
+          card.addEventListener("click", function () {
+            roleCards.forEach((c) => c.classList.remove("selected"));
+            this.classList.add("selected");
+
+            selectedRole = this.dataset.role;
+            selectedRoleText.textContent = roleNames[selectedRole];
+            selectedRoleDisplay.classList.remove("hidden");
+
+            if (selectedRole === "Student") {
+              identifierLabel.textContent = "User ID / Student Number";
+              identifierInput.placeholder = "Enter your Student ID";
+              identifierInput.type = "text";
+            } else {
+              identifierLabel.textContent = "Email Address";
+              identifierInput.placeholder = "Enter your Email";
+              identifierInput.type = "email";
+            }
+          });
+        });
+
+        roleCards[0].click();
+
+        // Handle Login
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const identifier = identifierInput.value.trim();
+          const password = document.getElementById("password").value;
+          if (!identifier || !password) {
+            alert("Please enter your ID/email and password.");
+            return;
+          }
+
+          let email = identifier;
+          let fetchedUserRole = null;
+
+          if (selectedRole === "Student") {
+            const { data: studentData, error: studentError } = await supabase
+              .from("students")
+              .select("email, user_id")
+              .eq("student_id", identifier)
+              .single();
+
+            if (studentError || !studentData) {
+              alert("Student ID not found or invalid.");
+              return;
+            }
+
+            email = studentData.email;
+
+            const { data: userRow, error: userError } = await supabase
+              .from("users")
+              .select("role_id")
+              .eq("user_id", studentData.user_id)
+              .single();
+
+            if (userError || !userRow) {
+              alert("Error fetching user role.");
+              return;
+            }
+
+            const { data: roleData } = await supabase
+              .from("roles")
+              .select("role_name")
+              .eq("role_id", userRow.role_id)
+              .single();
+
+            fetchedUserRole = roleData?.role_name || "Student";
+          }
+
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+          if (error) {
+            alert("Login failed: " + error.message);
+            return;
+          }
+
+          const {
+            data: { user },
+          } = await supabase.auth.getUser();
+          const actualRole =
+            fetchedUserRole || user?.app_metadata?.role || "Student";
+
+          if (actualRole !== selectedRole) {
+            alert(
+              `Access denied. Your account role is "${actualRole}", but you selected "${roleNames[selectedRole]}".`
+            );
+            return;
+          }
+
+          switch (actualRole) {
+            case "super_admin":
+              window.location.href = "/super_admin/index.html";
+              break;
+            case "admin":
+              window.location.href = "/dashboard/admin.html";
+              break;
+            case "dept-head":
+              window.location.href = "/dashboard/depthead.html";
+              break;
+            case "Student":
+              window.location.href = "/student/dashboard.html";
+              break;
+            default:
+              alert("Role not recognized");
+              break;
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
