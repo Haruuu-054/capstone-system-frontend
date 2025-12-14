@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Portal - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Extend Tailwind with university colors -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#8f0000", // Maroon
+              secondary: "#FFD700", // Gold
+              grayuni: "#6B7280", // Neutral Gray
+              light: "#ffffff", // White
+            },
+            animation: {
+              "fade-in": "fadeIn 0.6s ease-out forwards",
+              "slide-up": "slideUp 0.8s ease-out forwards",
+              "pulse-soft": "pulseSoft 2s ease-in-out infinite",
+            },
+            keyframes: {
+              fadeIn: {
+                "0%": { opacity: "0", transform: "translateY(20px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              slideUp: {
+                "0%": { opacity: "0", transform: "translateY(40px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              pulseSoft: {
+                "0%, 100%": { transform: "scale(1)" },
+                "50%": { transform: "scale(1.05)" },
+              },
+            },
+            screens: {
+              xs: "475px",
+            },
+          },
+        },
+      };
+    </script>
+
+    <link href="./output.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Student Data Fetcher -->
+    <script type="module" src="fetch.js" defer></script>
+    <script src="payments.js"></script>
+    <style>
+      body {
+        background: #f8f9fa;
+        min-height: 100vh;
+      }
+
+      .sidebar-gradient {
+        background: linear-gradient(180deg, #8f0000 0%, #7a0000 100%);
+      }
+
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+      }
+
+      .progress-bar {
+        background: linear-gradient(90deg, #8f0000, #b30000);
+        transition: width 0.6s ease;
+      }
+
+      .mobile-menu {
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .mobile-menu.active {
+        transform: translateX(0);
+      }
+
+      @media (max-width: 767px) {
+        .mobile-menu {
+          width: 280px;
+          max-width: 85vw;
+          height: 100vh;
+          height: 100dvh;
+          overflow-y: auto;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .mobile-menu {
+          transform: translateX(0) !important;
+          position: relative;
+          overflow-y: hidden;
+        }
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 15;
+      }
+
+      .overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-weight: 600;
+        font-size: 0.875rem;
+      }
+
+      .gradient-text {
+        background: linear-gradient(135deg, #8f0000, #b30000);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e5e7eb;
+      }
+
+      .stat-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+      }
+
+      .notice-card {
+        background: white;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        border-left: 4px solid;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased">
+    <!-- Overlay for mobile menu -->
+    <div id="overlay" class="overlay md:hidden"></div>
+
+    <div class="flex min-h-screen">
+      <!-- Sidebar -->
+      <aside
+        class="mobile-menu fixed md:sticky top-0 left-0 h-screen sidebar-gradient text-white w-64 flex-shrink-0 shadow-2xl z-20 flex flex-col"
+      >
+        <!-- Logo/Brand Section -->
+        <div class="p-6 border-b border-white/20">
+          <button
+            id="closeMenu"
+            class="md:hidden absolute top-4 right-4 text-white/80 hover:text-white transition-colors"
+            aria-label="Close menu"
+          >
+            <i class="fas fa-times text-xl"></i>
+          </button>
+
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm"
+            >
+              <i class="fas fa-graduation-cap text-2xl"></i>
+            </div>
+            <div>
+              <h1 class="font-bold text-lg">Student Portal</h1>
+              <p class="text-xs text-white/70">GRADES</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Info in Sidebar -->
+        <div class="px-6 py-4 border-b border-white/20">
+          <p class="text-xs text-white/70 mb-1">Student ID</p>
+          <p class="font-bold text-sm student-id">Loading...</p>
+          <p class="text-xs text-white/70 mt-2">Name</p>
+          <p class="font-bold text-sm student-name">Loading...</p>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-6 space-y-2">
+          <a
+            href="./dashboard.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white/20 backdrop-blur-sm text-white font-semibold transition-all hover:bg-white/30"
+          >
+            <i class="fas fa-home w-5"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a
+            href="./grades.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-chart-line w-5"></i>
+            <span>My Grades</span>
+          </a>
+
+          <a
+            href="./payment.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-credit-card w-5"></i>
+            <span>Payments</span>
+          </a>
+
+          <a
+            href="./schedule.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-calendar w-5"></i>
+            <span>Schedule</span>
+          </a>
+
+          <a
+            href="./enrolment.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-file-alt w-5"></i>
+            <span>Enrollment</span>
+          </a>
+
+          <a
+            href="./profile.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-user w-5"></i>
+            <span>Profile</span>
+          </a>
+        </nav>
+
+        <!-- Logout Button -->
+        <div class="p-4 border-t border-white/20">
+          <a
+            href="/index.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-red-600/30 hover:text-white transition-all"
+          >
+            <i class="fas fa-sign-out-alt w-5"></i>
+            <span>Logout</span>
+          </a>
+        </div>
+
+        <div
+          class="p-4 text-xs text-white/50 text-center border-t border-white/20"
+        >
+          © 2024 University Portal
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 overflow-x-hidden">
+        <!-- Header -->
+        <header
+          class="bg-white shadow-sm sticky top-0 z-10 border-b border-gray-200"
+        >
+          <div class="px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-4">
+                <button
+                  id="mobileMenuButton"
+                  class="md:hidden text-gray-600 hover:text-gray-900"
+                  aria-label="Open menu"
+                >
+                  <i class="fas fa-bars text-2xl"></i>
+                </button>
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900">
+                    Welcome Back!
+                  </h2>
+                  <p class="text-sm text-gray-600">
+                    Here's your academic overview
+                  </p>
+                </div>
+              </div>
+              <!-- Replace the existing bell button with this -->
+              <div class="relative">
+                <button
+                  id="notificationBell"
+                  class="relative w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary hover:bg-primary/20 transition-colors"
+                >
+                  <i class="fas fa-bell"></i>
+                  <span
+                    id="notificationBadge"
+                    class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center"
+                  >
+                    0
+                  </span>
+                </button>
+
+                <!-- Notification Dropdown -->
+                <div
+                  id="notificationDropdown"
+                  class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-lg shadow-2xl border border-gray-200 z-50"
+                >
+                  <div
+                    class="p-4 border-b border-gray-200 flex items-center justify-between"
+                  >
+                    <h3 class="font-bold text-gray-900">Notifications</h3>
+                    <button
+                      id="markAllRead"
+                      class="text-xs text-primary hover:underline"
+                    >
+                      Mark all as read
+                    </button>
+                  </div>
+
+                  <div id="notificationsList" class="max-h-96 overflow-y-auto">
+                    <!-- Notifications will be inserted here -->
+                  </div>
+
+                  <div class="p-3 border-t border-gray-200 text-center">
+                    <a href="#" class="text-sm text-primary hover:underline"
+                      >View All Notifications</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="p-4 sm:p-6 lg:p-8 space-y-6">
+          <!-- Student Profile Card -->
+          <div
+            class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden"
+          >
+            <div class="bg-gradient-to-r from-primary to-red-800 h-24"></div>
+            <div class="px-6 pb-6">
+              <div
+                class="flex flex-col sm:flex-row items-start sm:items-end gap-4 -mt-12"
+              >
+                <div
+                  class="w-24 h-24 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-white text-4xl font-bold shadow-xl border-4 border-white overflow-hidden"
+                >
+                  <img
+                    src="images/school_logo.png"
+                    class="w-full h-full object-cover rounded-full"
+                    alt="School Logo"
+                  />
+                </div>
+                <div class="flex-1">
+                  <h3
+                    class="text-2xl font-bold text-gray-900 student-name"
+                    id="student_name"
+                  >
+                    Loading...
+                  </h3>
+                  <p class="text-sm text-gray-600 flex items-center gap-2 mt-1">
+                    <i class="fas fa-id-card text-primary"></i>
+                    <span class="student-id" id="student_id">---</span>
+                  </p>
+                </div>
+                <span
+                  class="status-badge bg-green-100 text-green-700 border border-green-200 enrollment-status"
+                  id="enrollment_status"
+                >
+                  <i class="fas fa-check-circle"></i>
+                  Loading...
+                </span>
+              </div>
+
+              <div
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6"
+              >
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-100">
+                  <p
+                    class="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1"
+                  >
+                    Email
+                  </p>
+                  <p
+                    class="text-sm font-medium text-gray-900 truncate student-email"
+                    id="student_email"
+                  >
+                    Loading...
+                  </p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-100">
+                  <p
+                    class="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1"
+                  >
+                    Program
+                  </p>
+                  <p
+                    class="text-sm font-medium text-gray-900 student-course"
+                    id="student_course"
+                  >
+                    Loading...
+                  </p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-100">
+                  <p
+                    class="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1"
+                  >
+                    Year Level
+                  </p>
+                  <p
+                    class="text-sm font-medium text-gray-900 year-level"
+                    id="year_level"
+                  >
+                    Loading...
+                  </p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-100">
+                  <p
+                    class="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1"
+                  >
+                    Semester
+                  </p>
+                  <p
+                    class="text-sm font-medium text-gray-900 semester"
+                    id="semester"
+                  >
+                    Loading...
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+                      <!-- Current Balance -->
+            <div class="stat-card card-hover">
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="stat-icon bg-gradient-to-br from-yellow-500 to-yellow-600"
+                >
+                  <i class="fas fa-wallet"></i>
+                </div>
+              </div>
+              <p
+                class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1"
+              >
+                Current Balance
+              </p>
+              <p
+                class="text-3xl font-black text-gray-900 mb-2"
+                id="account_balance"
+              >
+                Loading...
+              </p>
+
+              <div class="mt-4">
+
+              </div>
+            </div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column - Takes 2 columns -->
+            <div class="lg:col-span-2 space-y-6">
+              <!-- Payment Status -->
+                        <div
+            class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6"
+          >
+            <div class="flex items-center justify-between mb-6">
+              <h3
+                class="text-lg font-bold text-gray-900 flex items-center gap-2"
+              >
+                <i class="fas fa-history text-primary"></i>
+                Payment History
+              </h3>
+              <a
+                href="#"
+                class="text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
+              >
+                View all
+              </a>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="bg-gray-50 border-b border-gray-200">
+                    <th class="py-3 px-4 text-left font-semibold text-gray-700">
+                      Date
+                    </th>
+                    <th class="py-3 px-4 text-left font-semibold text-gray-700">
+                      Method
+                    </th>
+                    <th class="py-3 px-4 text-left font-semibold text-gray-700">
+                      Amount
+                    </th>
+                    <th class="py-3 px-4 text-left font-semibold text-gray-700">
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="payment_history_tbody">
+                  <!-- Payment history will be populated here by JavaScript -->
+                  <tr>
+                    <td colspan="4" class="py-8 px-4 text-center text-gray-500">
+                      <i class="fas fa-spinner fa-spin text-2xl mb-2 text-gray-300 block"></i>
+                      <p>Loading payment history...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+            </div>
+
+            <!-- Right Sidebar -->
+            <div class="space-y-6">
+              <!-- Quick Actions -->
+              <div
+                class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6"
+              >
+                <h3
+                  class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2"
+                >
+                  <i class="fas fa-bolt text-primary"></i>
+                  Quick Actions
+                </h3>
+
+                <div class="space-y-3">
+                  <a
+                    href="./grades.html"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-all group border border-gray-100 hover:border-primary"
+                  >
+                    <div
+                      class="stat-icon bg-gradient-to-br from-blue-500 to-blue-600 !w-10 !h-10 !text-base"
+                    >
+                      <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="flex-1">
+                      <p class="text-sm font-bold text-gray-900">View Grades</p>
+                    </div>
+                    <i
+                      class="fas fa-arrow-right text-gray-300 group-hover:text-primary group-hover:translate-x-1 transition-all"
+                    ></i>
+                  </a>
+
+                  <a
+                    href="./payment.html"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-all group border border-gray-100 hover:border-primary"
+                  >
+                    <div
+                      class="stat-icon bg-gradient-to-br from-yellow-500 to-orange-500 !w-10 !h-10 !text-base"
+                    >
+                      <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="flex-1">
+                      <p class="text-sm font-bold text-gray-900">Make Payment</p>
+                    </div>
+                    <i
+                      class="fas fa-arrow-right text-gray-300 group-hover:text-primary group-hover:translate-x-1 transition-all"
+                    ></i>
+                  </a>
+
+                  <a
+                    href="./schedule.html"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-all group border border-gray-100 hover:border-primary"
+                  >
+                    <div
+                      class="stat-icon bg-gradient-to-br from-purple-500 to-purple-600 !w-10 !h-10 !text-base"
+                    >
+                      <i class="fas fa-calendar"></i>
+                    </div>
+                    <div class="flex-1">
+                      <p class="text-sm font-bold text-gray-900">View Schedule</p>
+                    </div>
+                    <i
+                      class="fas fa-arrow-right text-gray-300 group-hover:text-primary group-hover:translate-x-1 transition-all"
+                    ></i>
+                  </a>
+
+                  <a
+                    href="./enrolment.html"
+                    class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-all group border border-gray-100 hover:border-primary"
+                  >
+                    <div
+                      class="stat-icon bg-gradient-to-br from-green-500 to-green-600 !w-10 !h-10 !text-base"
+                    >
+                      <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="flex-1">
+                      <p class="text-sm font-bold text-gray-900">Enrollment</p>
+                    </div>
+                    <i
+                      class="fas fa-arrow-right text-gray-300 group-hover:text-primary group-hover:translate-x-1 transition-all"
+                    ></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // Mobile menu functionality
+      const mobileMenuButton = document.getElementById("mobileMenuButton");
+      const closeMenu = document.getElementById("closeMenu");
+      const mobileMenu = document.querySelector(".mobile-menu");
+      const overlay = document.getElementById("overlay");
+
+      function toggleMenu() {
+        mobileMenu.classList.toggle("active");
+        overlay.classList.toggle("active");
+
+        // Prevent body scroll when menu is open on mobile
+        if (window.innerWidth < 768) {
+          document.body.style.overflow = mobileMenu.classList.contains("active")
+            ? "hidden"
+            : "auto";
+        }
+      }
+
+      function closeMenuHandler() {
+        mobileMenu.classList.remove("active");
+        overlay.classList.remove("active");
+        document.body.style.overflow = "auto";
+      }
+
+      mobileMenuButton?.addEventListener("click", toggleMenu);
+      closeMenu?.addEventListener("click", closeMenuHandler);
+      overlay?.addEventListener("click", closeMenuHandler);
+
+      // Close menu when clicking on menu links
+      const menuLinks = document.querySelectorAll("nav a");
+      menuLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth < 768) {
+            closeMenuHandler();
+          }
+        });
+      });
+
+      // Handle window resize
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 768) {
+          document.body.style.overflow = "auto";
+          mobileMenu.classList.remove("active");
+          overlay.classList.remove("active");
+        }
+      });
+
+      // Add stagger animation to cards
+      const cards = document.querySelectorAll(".card-hover");
+      cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+      });
+
+      // Logout confirmation
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      logoutBtn?.addEventListener("click", function (e) {
+        e.preventDefault(); // stop default link behavior
+        const confirmed = confirm("Are you sure you want to log out?");
+        if (confirmed) {
+          // go up one folder, then open paynroll_login.html
+          window.location.href = "../paynroll_login.html";
+        }
+      });
+
+      // Notification functionality
+      let notificationsData = [];
+      const SERVER_URL = "https://eucpaynroll-2.onrender.com"; // Define here
+
+      async function loadNotifications() {
+        // Get student from global function
+        const student = window.getCurrentStudent
+          ? window.getCurrentStudent()
+          : null;
+
+        if (!student?.student_id) {
+          console.log("No student_id available yet");
+          return;
+        }
+
+        try {
+          console.log("Loading notifications for:", student.student_id);
+
+          const res = await fetch(
+            `${SERVER_URL}/api/student-notifications/${student.student_id}`
+          );
+          const data = await res.json();
+
+          console.log("Notifications response:", data);
+
+          if (data.success) {
+            notificationsData = data.notifications;
+            updateNotificationUI(data.notifications, data.unread_count);
+          }
+        } catch (error) {
+          console.error("Error loading notifications:", error);
+        }
+      }
+
+      function updateNotificationUI(notifications, unreadCount) {
+        const badge = document.getElementById("notificationBadge");
+        const list = document.getElementById("notificationsList");
+
+        // Update badge
+        if (unreadCount > 0) {
+          badge.textContent = unreadCount > 9 ? "9+" : unreadCount;
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+
+        // Update list
+        if (notifications.length === 0) {
+          list.innerHTML = `
+      <div class="p-8 text-center text-gray-500">
+        <i class="fas fa-bell-slash text-3xl mb-2"></i>
+        <p>No notifications</p>
+      </div>`;
+          return;
+        }
+
+        list.innerHTML = notifications
+          .map(
+            (notif) => `
+    <div class="p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer ${
+      notif.is_read ? "opacity-60" : ""
+    }" 
+         data-id="${notif.notification_id}"
+         onclick="markAsRead('${notif.notification_id}')">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full flex items-center justify-center ${getNotificationColor(
+          notif.type
+        )}">
+          <i class="fas ${getNotificationIcon(notif.type)} text-white"></i>
+        </div>
+        <div class="flex-1">
+          <p class="font-semibold text-sm text-gray-900">${notif.title}</p>
+          <p class="text-xs text-gray-600 mt-1">${notif.message}</p>
+          <p class="text-xs text-gray-400 mt-2">${formatTimeAgo(
+            notif.created_at
+          )}</p>
+        </div>
+        ${
+          !notif.is_read
+            ? '<div class="w-2 h-2 bg-primary rounded-full"></div>'
+            : ""
+        }
+      </div>
+    </div>
+  `
+          )
+          .join("");
+      }
+
+      function getNotificationIcon(type) {
+        const icons = {
+          payment_reminder: "fa-credit-card",
+          enrollment: "fa-graduation-cap",
+          general: "fa-info-circle",
+        };
+        return icons[type] || "fa-bell";
+      }
+
+      function getNotificationColor(type) {
+        const colors = {
+          payment_reminder: "bg-orange-500",
+          enrollment: "bg-blue-500",
+          general: "bg-gray-500",
+        };
+        return colors[type] || "bg-gray-500";
+      }
+
+      function formatTimeAgo(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const seconds = Math.floor((now - date) / 1000);
+
+        if (seconds < 60) return "Just now";
+        if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+        if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+        return `${Math.floor(seconds / 86400)}d ago`;
+      }
+
+      async function markAsRead(notificationId) {
+        try {
+          await fetch(
+            `${SERVER_URL}/api/student-notifications/${notificationId}/read`,
+            {
+              method: "PATCH",
+            }
+          );
+          loadNotifications();
+        } catch (error) {
+          console.error("Error marking as read:", error);
+        }
+      }
+
+      async function markAllAsRead() {
+        const student = window.getCurrentStudent
+          ? window.getCurrentStudent()
+          : null;
+        if (!student?.student_id) return;
+
+        try {
+          await fetch(
+            `${SERVER_URL}/api/student-notifications/mark-all-read/${student.student_id}`,
+            {
+              method: "PATCH",
+            }
+          );
+          loadNotifications();
+        } catch (error) {
+          console.error("Error marking all as read:", error);
+        }
+      }
+
+      // Toggle dropdown
+      document
+        .getElementById("notificationBell")
+        ?.addEventListener("click", () => {
+          const dropdown = document.getElementById("notificationDropdown");
+          dropdown.classList.toggle("hidden");
+        });
+
+      // Mark all as read
+      document
+        .getElementById("markAllRead")
+        ?.addEventListener("click", markAllAsRead);
+
+      // Close dropdown when clicking outside
+      document.addEventListener("click", (e) => {
+        const bell = document.getElementById("notificationBell");
+        const dropdown = document.getElementById("notificationDropdown");
+        if (
+          bell &&
+          dropdown &&
+          !bell.contains(e.target) &&
+          !dropdown.contains(e.target)
+        ) {
+          dropdown.classList.add("hidden");
+        }
+      });
+
+      // Wait for page to fully load then check for notifications periodically
+      window.addEventListener("load", () => {
+        // Try loading after 2 seconds to ensure fetch.js has loaded student data
+        setTimeout(() => {
+          loadNotifications();
+          // Refresh every 30 seconds
+          setInterval(loadNotifications, 30000);
+        }, 2000);
+      });
+    </script>
+  </body>
+</html>

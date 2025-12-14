@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayNRoll Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@3.9.4/dist/full.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9B0000',
+                        secondary: '#F5F5F5',
+                        background: '#f8f0f0',
+                    }
+                }
+            },
+            daisyui: {
+                themes: ["light"]
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f0f0;
+        }
+        
+        .sidebar-icon {
+            @apply relative flex items-center justify-center h-12 w-12 mt-2 mb-2 mx-auto shadow-lg
+            bg-gray-200 text-primary hover:bg-primary hover:text-white
+            rounded-xl hover:rounded-xl transition-all duration-300 ease-linear;
+        }
+        
+        .sidebar-icon.active {
+            @apply bg-primary text-white;
+        }
+        
+        .mobile-nav-icon {
+            @apply flex items-center justify-center flex-col text-gray-600 hover:text-primary;
+        }
+        
+        .mobile-nav-icon.active {
+            @apply text-primary;
+        }
+        
+        .status-step {
+            @apply flex flex-col items-center;
+        }
+        
+        .status-circle {
+            @apply w-12 h-12 rounded-full flex items-center justify-center text-white mb-2;
+        }
+        
+        .status-line {
+            @apply h-0.5 bg-gray-300 flex-grow;
+        }
+        
+        .status-active {
+            @apply bg-primary;
+        }
+        
+        .status-completed {
+            @apply bg-primary;
+        }
+        
+        .status-upcoming {
+            @apply bg-gray-200 text-gray-500;
+        }
+        
+        .upload-card {
+            @apply bg-white p-4 rounded-lg shadow-md flex items-center justify-between mb-4;
+        }
+        
+        .upload-icon {
+            @apply text-primary w-10 h-10 flex items-center justify-center rounded-full;
+        }
+        
+        .upload-button {
+            @apply bg-primary text-white px-4 py-1 rounded-md text-sm;
+        }
+        
+        @media (min-width: 768px) {
+            .main-content {
+                margin-left: 5rem;
+            }
+        }
+        
+        @media (max-width: 767px) {
+            .main-content {
+                margin-bottom: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Desktop Sidebar -->
+    <div class="fixed left-0 top-0 h-screen w-20 m-0 flex flex-col bg-primary text-white shadow-lg z-10 hidden md:flex">
+        <div class="sidebar-top flex flex-col items-center justify-center h-20">
+            <img src="/src/images/school_logo.png" alt="University Logo" class="w-16 h-16 rounded-full">
+        </div>
+        <div class="sidebar-mid flex flex-col items-center flex-grow">
+            <a href="#" class="sidebar-icon active" id="home-icon-desktop">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+            </a>
+            <a href="#" class="sidebar-icon" id="messages-icon-desktop">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            </a>
+            <a href="#" class="sidebar-icon" id="calendar-icon-desktop">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+            </a>
+            <a href="#" class="sidebar-icon" id="profile-icon-desktop">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </a>
+        </div>
+        <div class="sidebar-bottom flex flex-col items-center justify-center h-20">
+            <a href="#" class="sidebar-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <div class="fixed bottom-0 left-0 right-0 h-16 bg-gray-100 shadow-lg flex justify-around items-center z-10 md:hidden">
+        <a href="#" class="mobile-nav-icon active" id="home-icon-mobile">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+        </a>
+        <a href="#" class="mobile-nav-icon" id="messages-icon-mobile">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+        </a>
+        <a href="#" class="mobile-nav-icon" id="calendar-icon-mobile">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+        </a>
+        <a href="#" class="mobile-nav-icon" id="profile-icon-mobile">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content min-h-screen pt-4 pb-20 md:pb-4 px-4">
+        <!-- Header -->
+        <header class="bg-white p-4 rounded-lg shadow-md mb-6 flex justify-between items-center">
+            <div class="flex items-center md:hidden">
+                <img src="images/logo.png" alt="University Logo" class="h-12 w-12 mr-2">
+            </div>
+            <div class="flex flex-col items-center md:items-start flex-grow md:flex-grow-0">
+                <div class="text-gray-500 text-sm">EUC-ADM103</div>
+                <h1 class="text-2xl font-bold">Juan Dela Cruz</h1>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div id="dashboard-view" class="view active">
+            <!-- Admission Status -->
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 class="text-xl font-bold mb-6">Admission Status</h2>
+                
+                <div class="flex items-center justify-between mb-8">
+                    <div class="status-step">
+                        <div class="status-circle status-active">01</div>
+                        <div class="text-sm text-center">Application</div>
+                    </div>
+                    
+                    <div class="status-line"></div>
+                    
+                    <div class="status-step">
+                        <div class="status-circle status-upcoming">02</div>
+                        <div class="text-sm text-center">Requirements</div>
+                    </div>
+                    
+                    <div class="status-line"></div>
+                    
+                    <div class="status-step">
+                        <div class="status-circle status-upcoming">03</div>
+                        <div class="text-sm text-center">Entrance Exam</div>
+                    </div>
+                    
+                    <div class="status-line"></div>
+                    
+                    <div class="status-step">
+                        <div class="status-circle status-upcoming">04</div>
+                        <div class="text-sm text-center">Result</div>
+                    </div>
+                    
+                    <div class="status-line"></div>
+                    
+                    <div class="status-step">
+                        <div class="status-circle status-upcoming">05</div>
+                        <div class="text-sm text-center">Enrollment</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Document Upload and Calendar -->
+            <div class="md:flex md:gap-6">
+                <!-- Document Upload -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6 md:w-2/3">
+                    <h2 class="text-xl font-bold mb-4">Requirements</h2>
+                    
+                    <div class="upload-card">
+                        <div class="flex items-center">
+                            <div class="upload-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="font-medium">2x2 Picture</h3>
+                                <p class="text-sm text-gray-500">Status: Pending</p>
+                            </div>
+                        </div>
+                        <button class="upload-button">Upload</button>
+                    </div>
+                    
+                    <div class="upload-card">
+                        <div class="flex items-center">
+                            <div class="upload-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="font-medium">Senior High Transcript</h3>
+                                <p class="text-sm text-gray-500">Status: Pending</p>
+                            </div>
+                        </div>
+                        <button class="upload-button">Upload</button>
+                    </div>
+                    
+                    <div class="upload-card">
+                        <div class="flex items-center">
+                            <div class="upload-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="font-medium">Good Moral</h3>
+                                <p class="text-sm text-gray-500">Status: Pending</p>
+                            </div>
+                        </div>
+                        <button class="upload-button">Upload</button>
+                    </div>
+
+                    <div class="upload-card">
+                        <div class="flex items-center">
+                            <div class="upload-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="font-medium">Medical Certificate</h3>
+                                <p class="text-sm text-gray-500">Status: Pending</p>
+                            </div>
+                        </div>
+                        <button class="upload-button">Upload</button>
+                    </div>
+
+                    <div class="upload-card">
+                        <div class="flex items-center">
+                            <div class="upload-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="font-medium">NCae Result</h3>
+                                <p class="text-sm text-gray-500">Status: Pending</p>
+                            </div>
+                        </div>
+                        <button class="upload-button">Upload</button>
+                    </div>
+                </div>
+                
+                <!-- Calendar (Desktop Only) -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6 md:w-1/3 hidden md:block">
+                    <h2 class="text-xl font-bold mb-4">Entrance Exam Schedule</h2>
+                    <div class="mb-4">
+                        <div class="text-sm text-gray-500">Scheduled Date:</div>
+                        <div class="font-medium">dd/mm/yy</div>
+                    </div>
+                    
+                    <div class="calendar">
+                        <div class="flex justify-between items-center mb-4">
+                            <button class="btn btn-circle btn-sm btn-ghost">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                            <h3 class="text-lg font-medium text-primary">Month year</h3>
+                            <button class="btn btn-circle btn-sm btn-ghost">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center p-1">S</th>
+                                        <th class="text-center p-1">M</th>
+                                        <th class="text-center p-1">T</th>
+                                        <th class="text-center p-1">W</th>
+                                        <th class="text-center p-1">T</th>
+                                        <th class="text-center p-1">F</th>
+                                        <th class="text-center p-1">S</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                        <td class="text-center p-1">1</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Updates/Messages View -->
+        <div id="updates-view" class="view hidden">
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 class="text-xl font-bold mb-6">Updates</h2>
+                
+                <div class="space-y-6">
+                    <div class="border-b pb-4">
+                        <h3 class="text-lg font-semibold text-primary mb-2">Metal Exchange</h3>
+                        <p class="text-gray-600">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                    
+                    <div class="border-b pb-4">
+                        <h3 class="text-lg font-semibold text-primary mb-2">Michael Tony</h3>
+                        <p class="text-gray-600">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                    
+                    <div class="border-b pb-4">
+                        <h3 class="text-lg font-semibold text-primary mb-2">Joseph Ray</h3>
+                        <p class="text-gray-600">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                    
+                    <div class="border-b pb-4">
+                        <h3 class="text-lg font-semibold text-primary mb-2">Thomas Adison</h3>
+                        <p class="text-gray-600">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                    
+                    <div class="pb-4">
+                        <h3 class="text-lg font-semibold text-primary mb-2">Michael Tony</h3>
+                        <p class="text-gray-600">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule View -->
+        <div id="schedule-view" class="view hidden">
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 class="text-xl font-bold mb-6">Entrance Exam Schedule</h2>
+                
+                <div class="mb-6">
+                    <label for="exam-date" class="block text-sm font-medium text-gray-700 mb-1">Scheduled Date:</label>
+                    <input type="text" id="exam-date" placeholder="dd/mm/yy" class="w-full p-2 border border-gray-300 rounded-lg">
+                </div>
+                
+                <div class="calendar">
+                    <div class="flex justify-between items-center mb-4">
+                        <button class="btn btn-circle btn-sm btn-ghost">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                        <h3 class="text-lg font-medium text-primary">Month year</h3>
+                        <button class="btn btn-circle btn-sm btn-ghost">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="text-center p-1">S</th>
+                                    <th class="text-center p-1">M</th>
+                                    <th class="text-center p-1">T</th>
+                                    <th class="text-center p-1">W</th>
+                                    <th class="text-center p-1">T</th>
+                                    <th class="text-center p-1">F</th>
+                                    <th class="text-center p-1">S</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                    <td class="text-center p-1">1</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile View -->
+        <div id="profile-view" class="view hidden">
+            <div class="bg-primary h-48 rounded-t-lg"></div>
+            <div class="bg-white rounded-b-lg shadow-md p-6 mb-6 relative">
+                <div class="absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                    <div class="w-24 h-24 rounded-full border-4 border-white bg-gray-200 flex items-center justify-center">
+                        <span class="text-2xl font-bold text-gray-600">JD</span>
+                    </div>
+                </div>
+                
+                <div class="pt-16 text-center mb-8">
+                    <h2 class="text-2xl font-bold">Juan Dela Cruz</h2>
+                </div>
+                
+                <div class="bg-gray-100 rounded-lg p-4 mb-4 flex justify-between items-center">
+                    <span class="text-gray-600">Applicant #:</span>
+                    <span class="font-medium text-primary">EUC-ADM103</span>
+                </div>
+                
+                <div class="bg-gray-100 rounded-lg p-4 mb-4 flex justify-between items-center">
+                    <span class="text-gray-600">Email:</span>
+                    <span class="font-medium">juandelacruz@gmail.com</span>
+                </div>
+                
+                <div class="bg-gray-100 rounded-lg p-4 mb-6 flex justify-between items-center">
+                    <span class="text-gray-600">Course Applied:</span>
+                    <span class="font-medium">BS Computer Science</span>
+                </div>
+                
+                <button class="w-full bg-primary hover:bg-red-800 text-white py-3 rounded-lg">Log-out</button>
+            </div>
+        </div>
+
+        <!-- Document Upload View -->
+        <div id="upload-view" class="view hidden">
+            <div class="mb-6">
+                <button class="bg-primary text-white px-4 py-2 rounded-lg">Back</button>
+            </div>
+            
+            <h2 class="text-2xl font-bold mb-6">Document Upload</h2>
+            
+            <div class="md:flex md:gap-6">
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6 md:w-2/3">
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-12 flex flex-col items-center justify-center h-64">
+                        <p class="text-gray-500 mb-4">Drag and drop files here, or click upload</p>
+                        <div class="bg-primary text-white px-4 py-2 rounded-lg cursor-pointer">
+                            Upload
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="md:w-1/3">
+                    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                        <h3 class="text-lg font-bold mb-4">Required Documents</h3>
+                        <!-- Required documents list would go here -->
+                    </div>
+                    
+                    <div class="bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-lg font-bold mb-2">Instructions</h3>
+                        <ul class="text-sm text-gray-600 space-y-2">
+                            <li>Please upload only the required documents listed below.</li>
+                            <li>Accepted file formats: PDF, JPG, PNG</li>
+                            <li>Maximum file size: 10 MB</li>
+                            <li>Ensure Documents are clear and legible.</li>
+                            <li>You can replace or remove documents until your application is submitted</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all views
+            const views = document.querySelectorAll('.view');
+            
+            // Get all navigation icons
+            const homeIconDesktop = document.getElementById('home-icon-desktop');
+            const messagesIconDesktop = document.getElementById('messages-icon-desktop');
+            const calendarIconDesktop = document.getElementById('calendar-icon-desktop');
+            const profileIconDesktop = document.getElementById('profile-icon-desktop');
+            
+            const homeIconMobile = document.getElementById('home-icon-mobile');
+            const messagesIconMobile = document.getElementById('messages-icon-mobile');
+            const calendarIconMobile = document.getElementById('calendar-icon-mobile');
+            const profileIconMobile = document.getElementById('profile-icon-mobile');
+            
+            // Get all view elements
+            const dashboardView = document.getElementById('dashboard-view');
+            const updatesView = document.getElementById('updates-view');
+            const scheduleView = document.getElementById('schedule-view');
+            const profileView = document.getElementById('profile-view');
+            const uploadView = document.getElementById('upload-view');
+            
+            // Function to show a specific view
+            function showView(view) {
+                views.forEach(v => v.classList.add('hidden'));
+                view.classList.remove('hidden');
+            }
+            
+            // Function to set active desktop icon
+            function setActiveDesktopIcon(icon) {
+                [homeIconDesktop, messagesIconDesktop, calendarIconDesktop, profileIconDesktop].forEach(i => {
+                    i.classList.remove('active');
+                });
+                icon.classList.add('active');
+            }
+                                    // Function to set active mobile icon
+            function setActiveMobileIcon(icon) {
+                [homeIconMobile, messagesIconMobile, calendarIconMobile, profileIconMobile].forEach(i => {
+                    i.classList.remove('active');
+                });
+                icon.classList.add('active');
+            }
+
+            // Event listeners for desktop icons
+            homeIconDesktop.addEventListener('click', function() {
+                showView(dashboardView);
+                setActiveDesktopIcon(homeIconDesktop);
+            });
+
+            messagesIconDesktop.addEventListener('click', function() {
+                showView(updatesView);
+                setActiveDesktopIcon(messagesIconDesktop);
+            });
+
+            calendarIconDesktop.addEventListener('click', function() {
+                showView(scheduleView);
+                setActiveDesktopIcon(calendarIconDesktop);
+            });
+
+            profileIconDesktop.addEventListener('click', function() {
+                showView(profileView);
+                setActiveDesktopIcon(profileIconDesktop);
+            });
+
+            // Event listeners for mobile icons
+            homeIconMobile.addEventListener('click', function() {
+                showView(dashboardView);
+                setActiveMobileIcon(homeIconMobile);
+            });
+
+            messagesIconMobile.addEventListener('click', function() {
+                showView(updatesView);
+                setActiveMobileIcon(messagesIconMobile);
+            });
+
+            calendarIconMobile.addEventListener('click', function() {
+                showView(scheduleView);
+                setActiveMobileIcon(calendarIconMobile);
+            });
+
+            profileIconMobile.addEventListener('click', function() {
+                showView(profileView);
+                setActiveMobileIcon(profileIconMobile);
+            });
+
+            // Initial view setup
+            showView(dashboardView);
+        });
+    </script>
+</body>
+</html>

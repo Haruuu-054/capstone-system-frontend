@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - MSEUF Candelaria</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      .stat-card {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        background: white;
+      }
+
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.4),
+          transparent
+        );
+        transition: left 0.6s;
+      }
+
+      .stat-card:hover::before {
+        left: 100%;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px -10px rgba(143, 0, 0, 0.2),
+          0 0 0 1px rgba(143, 0, 0, 0.05);
+      }
+
+      .stat-icon-wrapper {
+        position: relative;
+        transition: transform 0.3s ease;
+      }
+
+      .stat-card:hover .stat-icon-wrapper {
+        transform: scale(1.1) rotate(5deg);
+      }
+
+      .stat-icon-wrapper::after {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        background: inherit;
+        border-radius: inherit;
+        opacity: 0.25;
+        filter: blur(12px);
+        z-index: -1;
+      }
+
+      .activity-item {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-left: 3px solid transparent;
+        border-radius: 8px;
+      }
+
+      .activity-item:hover {
+        background: linear-gradient(
+          90deg,
+          rgba(143, 0, 0, 0.08),
+          rgba(143, 0, 0, 0.02)
+        );
+        border-left-color: #8f0000;
+        transform: translateX(6px);
+        box-shadow: 0 4px 12px rgba(143, 0, 0, 0.1);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.6s ease-out backwards;
+      }
+
+      .stagger-1 {
+        animation-delay: 0.05s;
+      }
+      .stagger-2 {
+        animation-delay: 0.1s;
+      }
+      .stagger-3 {
+        animation-delay: 0.15s;
+      }
+      .stagger-4 {
+        animation-delay: 0.2s;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.7;
+          transform: scale(0.96);
+        }
+      }
+
+      .pulse-dot {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      .shimmer {
+        background: linear-gradient(
+          90deg,
+          #f5f5f5 25%,
+          #ececec 50%,
+          #f5f5f5 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+
+      .chart-container {
+        position: relative;
+        height: 340px;
+        background: linear-gradient(
+          to bottom,
+          rgba(143, 0, 0, 0.03),
+          transparent
+        );
+        border-radius: 16px;
+        padding: 16px;
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+      }
+
+      .gradient-text {
+        background: linear-gradient(135deg, #8f0000 0%, #c41e3a 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+      }
+
+      .progress-bar {
+        transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 999px;
+      }
+
+      .status-dot {
+        position: relative;
+        display: inline-block;
+      }
+
+      .status-dot::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: inherit;
+        background: inherit;
+        opacity: 0.4;
+        animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+      }
+
+      @keyframes ping {
+        75%,
+        100% {
+          transform: scale(2);
+          opacity: 0;
+        }
+      }
+
+      .quick-action-btn {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .quick-action-btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+      }
+
+      .quick-action-icon {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .quick-action-btn:hover .quick-action-icon {
+        transform: scale(1.15) rotate(-5deg);
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #8f0000, #6b0000);
+        border-radius: 10px;
+        border: 2px solid transparent;
+        background-clip: padding-box;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(135deg, #a00000, #8f0000);
+        background-clip: padding-box;
+      }
+
+      .program-item {
+        transition: all 0.3s ease;
+      }
+
+      .program-item:hover {
+        transform: translateX(4px);
+        background: linear-gradient(90deg, rgba(143, 0, 0, 0.05), transparent);
+      }
+
+      .header-gradient {
+        background: linear-gradient(
+          135deg,
+          rgba(143, 0, 0, 0.05),
+          rgba(143, 0, 0, 0.02)
+        );
+        border-bottom: 2px solid rgba(143, 0, 0, 0.1);
+      }
+
+      @media (max-width: 768px) {
+        .stat-card:hover {
+          transform: translateY(-4px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="content-container">
+      <div
+        id="dashboardScreen"
+        class="content-screen p-4 sm:p-8 max-w-[1600px] mx-auto"
+      >
+        <!-- Enhanced Header -->
+        <div
+          class="glass-card rounded-2xl shadow-lg p-6 sm:p-8 mb-8 header-gradient fade-in"
+        >
+          <div
+            class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6"
+          >
+            <div class="flex-1">
+              <div class="flex items-center gap-3 mb-3">
+                <div
+                  class="w-14 h-14 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-2xl flex items-center justify-center shadow-lg"
+                >
+                  <i class="fas fa-chart-line text-white text-2xl"></i>
+                </div>
+                <div>
+                  <h1 class="text-3xl sm:text-4xl font-bold gradient-text">
+                    Welcome Back, Admin!
+                  </h1>
+                </div>
+              </div>
+              <p class="text-gray-600 text-base sm:text-lg">
+                📊 Here's a comprehensive overview of your institution's
+                performance today
+              </p>
+            </div>
+            <div
+              class="glass-card p-4 rounded-xl text-right border-2 border-[#8f0000]/10"
+            >
+              <div
+                id="currentDate"
+                class="text-sm text-gray-600 font-medium mb-1"
+              ></div>
+              <div
+                id="currentTime"
+                class="text-3xl font-bold text-[#8f0000]"
+              ></div>
+              <div class="mt-2 flex items-center justify-end gap-2">
+                <span
+                  class="status-dot w-2 h-2 bg-green-500 rounded-full"
+                ></span>
+                <span class="text-xs text-green-600 font-semibold">Live</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enhanced Stats Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <!-- Total Students Card -->
+          <div
+            class="stat-card glass-card rounded-2xl shadow-lg p-6 stagger-1 fade-in"
+          >
+            <div class="flex items-center justify-between mb-5">
+              <div
+                class="stat-icon-wrapper w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg"
+              >
+                <i class="fas fa-user-graduate text-white text-2xl"></i>
+              </div>
+              <div
+                class="flex items-center gap-2 bg-green-50 px-3 py-1.5 rounded-full"
+              >
+                <span
+                  class="pulse-dot w-2 h-2 bg-green-500 rounded-full"
+                ></span>
+                <span class="text-xs font-bold text-green-700">LIVE</span>
+              </div>
+            </div>
+            <h3
+              class="text-gray-500 text-sm font-semibold mb-2 uppercase tracking-wide"
+            >
+              Total Students
+            </h3>
+            <p
+              class="text-4xl font-bold text-gray-900 mb-2"
+              id="totalStudentsCount"
+            >
+              <span class="shimmer inline-block w-24 h-10 rounded-lg"></span>
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <i class="fas fa-layer-group"></i>
+              <span>Across all programs</span>
+            </div>
+          </div>
+
+          <!-- Enrolled Students Card -->
+          <div
+            class="stat-card glass-card rounded-2xl shadow-lg p-6 stagger-2 fade-in"
+          >
+            <div class="flex items-center justify-between mb-5">
+              <div
+                class="stat-icon-wrapper w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg"
+              >
+                <i class="fas fa-check-circle text-white text-2xl"></i>
+              </div>
+              <div class="bg-blue-50 px-3 py-1.5 rounded-full">
+                <span class="text-xs font-bold text-blue-700">ACTIVE</span>
+              </div>
+            </div>
+            <h3
+              class="text-gray-500 text-sm font-semibold mb-2 uppercase tracking-wide"
+            >
+              Enrolled Students
+            </h3>
+            <p class="text-4xl font-bold text-gray-900 mb-2" id="enrolledCount">
+              <span class="shimmer inline-block w-24 h-10 rounded-lg"></span>
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <i class="fas fa-calendar-check"></i>
+              <span>Current semester</span>
+            </div>
+          </div>
+
+          <!-- Pending Enrollments Card -->
+          <div
+            class="stat-card glass-card rounded-2xl shadow-lg p-6 stagger-3 fade-in"
+          >
+            <div class="flex items-center justify-between mb-5">
+              <div
+                class="stat-icon-wrapper w-14 h-14 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg"
+              >
+                <i class="fas fa-hourglass-half text-white text-2xl"></i>
+              </div>
+              <div class="bg-amber-50 px-3 py-1.5 rounded-full">
+                <span class="text-xs font-bold text-amber-700">PENDING</span>
+              </div>
+            </div>
+            <h3
+              class="text-gray-500 text-sm font-semibold mb-2 uppercase tracking-wide"
+            >
+              Pending Enrollments
+            </h3>
+            <p class="text-4xl font-bold text-gray-900 mb-2" id="pendingCount">
+              <span class="shimmer inline-block w-24 h-10 rounded-lg"></span>
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <i class="fas fa-clock"></i>
+              <span>Awaiting review</span>
+            </div>
+          </div>
+
+          <!-- Revenue Card -->
+          <div
+            class="stat-card glass-card rounded-2xl shadow-lg p-6 stagger-4 fade-in"
+          >
+            <div class="flex items-center justify-between mb-5">
+              <div
+                class="stat-icon-wrapper w-14 h-14 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-xl flex items-center justify-center shadow-lg"
+              >
+                <i class="fas fa-peso-sign text-white text-2xl"></i>
+              </div>
+              <div class="bg-green-50 px-3 py-1.5 rounded-full">
+                <span class="text-xs font-bold text-green-700">+8.2%</span>
+              </div>
+            </div>
+            <h3
+              class="text-gray-500 text-sm font-semibold mb-2 uppercase tracking-wide"
+            >
+              Total Revenue
+            </h3>
+            <p class="text-4xl font-bold text-gray-900 mb-2" id="totalRevenue">
+              <span class="shimmer inline-block w-32 h-10 rounded-lg"></span>
+            </p>
+            <div class="flex items-center gap-2 text-xs text-gray-500">
+              <i class="fas fa-chart-line"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          <!-- Left Column -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Enrollment Trends Chart -->
+            <div class="glass-card rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+              <div
+                class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6"
+              >
+                <div>
+                  <h2
+                    class="text-2xl font-bold text-gray-800 flex items-center gap-3"
+                  >
+                    <i class="fas fa-chart-area text-[#8f0000]"></i>
+                    Enrollment Trends
+                  </h2>
+                  <p class="text-sm text-gray-500 mt-1">
+                    Student enrollment over time
+                  </p>
+                </div>
+                <select
+                  id="chartPeriod"
+                  class="px-4 py-2.5 border-2 border-gray-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#8f0000] focus:border-[#8f0000] focus:outline-none transition-all bg-white"
+                >
+                  <option value="weekly">📅 This Week</option>
+                  <option value="monthly" selected>📊 This Month</option>
+                  <option value="yearly">📈 This Year</option>
+                </select>
+              </div>
+              <div class="chart-container">
+                <canvas id="enrollmentChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Program Distribution -->
+            <div class="glass-card rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+              <div class="mb-6">
+                <h2
+                  class="text-2xl font-bold text-gray-800 flex items-center gap-3"
+                >
+                  <i class="fas fa-graduation-cap text-[#8f0000]"></i>
+                  Program Distribution
+                </h2>
+                <p class="text-sm text-gray-500 mt-1">
+                  Top 5 programs by enrollment
+                </p>
+              </div>
+              <div id="programList" class="space-y-4">
+                <!-- Programs will be loaded here -->
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="glass-card rounded-2xl shadow-lg p-6 sm:p-8 fade-in">
+              <h2
+                class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3"
+              >
+                <i class="fas fa-bolt text-[#8f0000]"></i>
+                Quick Actions
+              </h2>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <button
+                  onclick="navigateToSection('admission')"
+                  class="quick-action-btn flex flex-col items-center justify-center p-5 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl hover:from-blue-100 hover:to-blue-200 transition-all group"
+                >
+                  <div
+                    class="quick-action-icon w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mb-3 shadow-lg"
+                  >
+                    <i class="fas fa-user-plus text-white text-xl"></i>
+                  </div>
+                  <span class="text-sm font-bold text-gray-700"
+                    >New Student</span
+                  >
+                </button>
+
+                <button
+                  onclick="navigateToSection('enrolment')"
+                  class="quick-action-btn flex flex-col items-center justify-center p-5 bg-gradient-to-br from-green-50 to-green-100 rounded-2xl hover:from-green-100 hover:to-green-200 transition-all group"
+                >
+                  <div
+                    class="quick-action-icon w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center mb-3 shadow-lg"
+                  >
+                    <i class="fas fa-clipboard-list text-white text-xl"></i>
+                  </div>
+                  <span class="text-sm font-bold text-gray-700"
+                    >Enrollment</span
+                  >
+                </button>
+
+                <button
+                  onclick="navigateToSection('payments')"
+                  class="quick-action-btn flex flex-col items-center justify-center p-5 bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl hover:from-amber-100 hover:to-amber-200 transition-all group"
+                >
+                  <div
+                    class="quick-action-icon w-14 h-14 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center mb-3 shadow-lg"
+                  >
+                    <i class="fas fa-wallet text-white text-xl"></i>
+                  </div>
+                  <span class="text-sm font-bold text-gray-700">Payments</span>
+                </button>
+
+                <button
+                  onclick="navigateToSection('studentManagement')"
+                  class="quick-action-btn flex flex-col items-center justify-center p-5 bg-gradient-to-br from-red-50 to-red-100 rounded-2xl hover:from-red-100 hover:to-red-200 transition-all group"
+                >
+                  <div
+                    class="quick-action-icon w-14 h-14 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-xl flex items-center justify-center mb-3 shadow-lg"
+                  >
+                    <i class="fas fa-file-chart-line text-white text-xl"></i>
+                  </div>
+                  <span class="text-sm font-bold text-gray-700">Reports</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="space-y-6">
+            <!-- System Status -->
+            <div
+              class="bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-2xl shadow-xl p-6 text-white fade-in"
+            >
+              <h2 class="text-xl font-bold mb-5 flex items-center gap-3">
+                <i class="fas fa-server"></i>
+                System Status
+              </h2>
+              <div class="space-y-4">
+                <div
+                  class="flex items-center justify-between p-3 bg-white/10 rounded-xl backdrop-blur-sm"
+                >
+                  <div class="flex items-center gap-3">
+                    <i class="fas fa-database text-green-300"></i>
+                    <span class="text-sm font-medium">Database</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="status-dot w-2.5 h-2.5 bg-green-400 rounded-full"
+                    ></span>
+                    <span
+                      class="text-xs font-bold bg-green-400/20 px-3 py-1 rounded-full"
+                      >Online</span
+                    >
+                  </div>
+                </div>
+                <div
+                  class="flex items-center justify-between p-3 bg-white/10 rounded-xl backdrop-blur-sm"
+                >
+                  <div class="flex items-center gap-3">
+                    <i class="fas fa-cloud text-green-300"></i>
+                    <span class="text-sm font-medium">API Server</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="status-dot w-2.5 h-2.5 bg-green-400 rounded-full"
+                    ></span>
+                    <span
+                      class="text-xs font-bold bg-green-400/20 px-3 py-1 rounded-full"
+                      >Online</span
+                    >
+                  </div>
+                </div>
+                <div
+                  class="flex items-center justify-between p-3 bg-white/10 rounded-xl backdrop-blur-sm"
+                >
+                  <div class="flex items-center gap-3">
+                    <i class="fas fa-sync-alt text-blue-300"></i>
+                    <span class="text-sm font-medium">Last Update</span>
+                  </div>
+                  <span class="text-xs font-bold" id="lastUpdate"
+                    >Just now</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="glass-card rounded-2xl shadow-lg p-6 fade-in">
+              <div class="flex items-center justify-between mb-6">
+                <h2
+                  class="text-xl font-bold text-gray-800 flex items-center gap-3"
+                >
+                  <i class="fas fa-history text-[#8f0000]"></i>
+                  Recent Enrollments Activity
+                </h2>
+                <button
+                  class="text-[#8f0000] hover:text-[#6b0000] text-sm font-bold hover:underline transition-all"
+                >
+                  View All →
+                </button>
+              </div>
+              <div
+                id="activityFeed"
+                class="space-y-3 max-h-80 overflow-y-auto pr-2"
+              >
+                <!-- Activities will be loaded here -->
+                <div class="text-center py-8">
+                  <i
+                    class="fas fa-spinner fa-spin text-gray-400 text-2xl mb-2"
+                  ></i>
+                  <p class="text-sm text-gray-500">Loading activities...</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Enrollment Status Chart -->
+            <div class="glass-card rounded-2xl shadow-lg p-6 fade-in">
+              <h2
+                class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-3"
+              >
+                <i class="fas fa-chart-pie text-[#8f0000]"></i>
+                Pending Enrollment Count
+              </h2>
+              <div class="chart-container" style="height: 280px">
+                <canvas id="statusChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Check if dashboard is already initialized
+      if (
+        typeof window.dashboardInitialized !== "undefined" &&
+        window.dashboardInitialized === true
+      ) {
+        console.log("⚠️ Dashboard already initialized, skipping...");
+      } else {
+        window.dashboardInitialized = true;
+
+        // Global variables
+        let enrollmentChart = null;
+        let statusChart = null;
+        let allStudents = [];
+
+        // Initialize immediately (no DOMContentLoaded needed)
+        initializeDashboard();
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+        setInterval(refreshData, 30000);
+
+        // Update date and time
+        function updateDateTime() {
+          const now = new Date();
+          const dateEl = document.getElementById("currentDate");
+          const timeEl = document.getElementById("currentTime");
+          if (dateEl) {
+            dateEl.textContent = now.toLocaleDateString("en-US", {
+              weekday: "long",
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            });
+          }
+          if (timeEl) {
+            timeEl.textContent = now.toLocaleTimeString("en-US", {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            });
+          }
+        }
+
+        // Initialize dashboard
+        async function initializeDashboard() {
+          try {
+            await Promise.all([
+              fetchEnrolledCount(),
+              fetchPendingCount(),
+              fetchStudentsList(),
+              fetchRevenue(),
+              fetchTotalStudents(),
+            ]);
+            updateLastUpdateTime();
+          } catch (error) {
+            console.error("Error initializing dashboard:", error);
+          }
+        }
+
+        // Fetch enrolled count
+        async function fetchEnrolledCount() {
+          try {
+            const response = await fetch(
+              "https://eucpaynroll-2.onrender.com/enrolled"
+            );
+            const data = await response.json();
+            const count = data.count || 0;
+            animateCounter("enrolledCount", count);
+          } catch (error) {
+            console.error("Error fetching enrolled count:", error);
+            const el = document.getElementById("enrolledCount");
+            if (el) el.textContent = "—";
+          }
+        }
+
+        // Fetch pending count
+        async function fetchPendingCount() {
+          try {
+            const response = await fetch(
+              "https://eucpaynroll-2.onrender.com/pending"
+            );
+            const data = await response.json();
+            const count = data.count || 0;
+            animateCounter("pendingCount", count);
+          } catch (error) {
+            console.error("Error fetching pending count:", error);
+            const el = document.getElementById("pendingCount");
+            if (el) el.textContent = "—";
+          }
+        }
+
+        async function fetchTotalStudents() {
+          try {
+            const response = await fetch(
+              "https://eucpaynroll-2.onrender.com/enrolled"
+            );
+            const data = await response.json();
+            const total = data.count || 0; // Changed from data.data.length
+            animateCounter("totalStudentsCount", total);
+          } catch (error) {
+            console.error("Error fetching total students:", error);
+            const el = document.getElementById("totalStudentsCount");
+            if (el) el.textContent = "—";
+          }
+        }
+
+        // Fetch revenue
+        async function fetchRevenue() {
+          try {
+            const response = await fetch(
+              "https://eucpaynroll-2.onrender.com/paymentsum/total"
+            );
+            const data = await response.json();
+            const amount = data.total_amount || 0;
+            const el = document.getElementById("totalRevenue");
+            if (el) el.textContent = formatCurrency(amount);
+          } catch (error) {
+            console.error("Error fetching revenue:", error);
+            const el = document.getElementById("totalRevenue");
+            if (el) el.textContent = "—";
+          }
+        }
+
+        // Fetch students list
+        async function fetchStudentsList() {
+          try {
+            const response = await fetch(
+              "https://eucpaynroll-2.onrender.com/enrollment-status"
+            );
+            const data = await response.json();
+            allStudents = data.data || [];
+            renderProgramList(allStudents);
+            renderActivityFeed(allStudents);
+            renderEnrollmentChart(allStudents);
+            renderStatusChart(allStudents);
+          } catch (error) {
+            console.error("Error fetching students list:", error);
+          }
+        }
+
+        // Render program list
+        function renderProgramList(students) {
+          const programCounts = {};
+          students.forEach((student) => {
+            const program = student.enrolled_program || "Unknown";
+            programCounts[program] = (programCounts[program] || 0) + 1;
+          });
+
+          const sortedPrograms = Object.entries(programCounts)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5);
+
+          const colors = [
+            {
+              bg: "bg-blue-100",
+              text: "text-blue-600",
+              bar: "bg-blue-500",
+              icon: "fa-laptop-code",
+            },
+            {
+              bg: "bg-green-100",
+              text: "text-green-600",
+              bar: "bg-green-500",
+              icon: "fa-briefcase-medical",
+            },
+            {
+              bg: "bg-purple-100",
+              text: "text-purple-600",
+              bar: "bg-purple-500",
+              icon: "fa-calculator",
+            },
+            {
+              bg: "bg-orange-100",
+              text: "text-orange-600",
+              bar: "bg-orange-500",
+              icon: "fa-flask",
+            },
+            {
+              bg: "bg-red-100",
+              text: "text-red-600",
+              bar: "bg-red-500",
+              icon: "fa-book",
+            },
+          ];
+
+          const maxCount = Math.max(...sortedPrograms.map((p) => p[1]));
+
+          const html = sortedPrograms
+            .map(([program, count], index) => {
+              const percentage = (count / maxCount) * 100;
+              const color = colors[index % colors.length];
+
+              return `
+            <div class="program-item flex items-center justify-between p-5 bg-gradient-to-r from-gray-50 to-white rounded-xl border-2 border-gray-100 hover:border-gray-200 transition-all">
+              <div class="flex items-center gap-4 flex-1">
+                <div class="w-12 h-12 ${color.bg} rounded-xl flex items-center justify-center shadow-sm">
+                  <i class="fas ${color.icon} ${color.text} text-lg"></i>
+                </div>
+                <div class="flex-1">
+                  <p class="font-bold text-gray-800 mb-2">${program}</p>
+                  <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div class="progress-bar ${color.bar} h-3 rounded-full shadow-inner" style="width: ${percentage}%"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right ml-6">
+                <p class="text-3xl font-bold text-gray-800">${count}</p>
+                <p class="text-xs text-gray-500 font-semibold mt-1">STUDENTS</p>
+              </div>
+            </div>
+          `;
+            })
+            .join("");
+
+          const el = document.getElementById("programList");
+          if (el)
+            el.innerHTML =
+              html ||
+              '<p class="text-gray-500 text-center py-8">No programs available</p>';
+        }
+
+        // Render activity feed
+        function renderActivityFeed(students) {
+          const recentStudents = students
+            .sort(
+              (a, b) =>
+                new Date(b.date_of_enrollment) - new Date(a.date_of_enrollment)
+            )
+            .slice(0, 8);
+
+          const statusConfig = {
+            Enrolled: { color: "blue", icon: "check-circle", bg: "bg-blue-50" },
+            Pending: { color: "amber", icon: "clock", bg: "bg-amber-50" },
+            Approved: {
+              color: "green",
+              icon: "check-double",
+              bg: "bg-green-50",
+            },
+          };
+
+          const html = recentStudents
+            .map((student) => {
+              const timeAgo = getTimeAgo(new Date(student.date_of_enrollment));
+              const config =
+                statusConfig[student.enrollment_status] ||
+                statusConfig["Pending"];
+
+              return `
+            <div class="activity-item flex items-start gap-4 p-4 rounded-xl">
+              <div class="w-10 h-10 ${config.bg} rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                <i class="fas fa-${config.icon} text-${config.color}-600"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm text-gray-800 font-bold">New Enrollment</p>
+                <p class="text-sm text-gray-600 truncate font-medium">${student.full_name}</p>
+                <p class="text-xs text-gray-400 mt-1">${student.enrolled_program} • ${timeAgo}</p>
+              </div>
+              <div class="text-xs font-bold text-${config.color}-600 bg-${config.color}-50 px-2 py-1 rounded-lg">
+                ${student.enrollment_status}
+              </div>
+            </div>
+          `;
+            })
+            .join("");
+
+          const el = document.getElementById("activityFeed");
+          if (el)
+            el.innerHTML =
+              html ||
+              '<p class="text-gray-500 text-sm text-center py-8">No recent activity</p>';
+        }
+
+        // Render enrollment chart
+        function renderEnrollmentChart(students) {
+          const ctx = document.getElementById("enrollmentChart");
+          if (!ctx) return;
+
+          const monthlyData = {};
+          students.forEach((student) => {
+            const date = new Date(student.date_of_enrollment);
+            const monthKey = `${date.getFullYear()}-${String(
+              date.getMonth() + 1
+            ).padStart(2, "0")}`;
+            monthlyData[monthKey] = (monthlyData[monthKey] || 0) + 1;
+          });
+
+          const sortedMonths = Object.keys(monthlyData).sort();
+          const labels = sortedMonths.map((month) => {
+            const [year, monthNum] = month.split("-");
+            return new Date(year, monthNum - 1).toLocaleDateString("en-US", {
+              month: "short",
+              year: "numeric",
+            });
+          });
+          const data = sortedMonths.map((month) => monthlyData[month]);
+
+          if (enrollmentChart) enrollmentChart.destroy();
+
+          enrollmentChart = new Chart(ctx, {
+            type: "line",
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: "Enrollments",
+                  data: data,
+                  borderColor: "#8f0000",
+                  backgroundColor: "rgba(143, 0, 0, 0.08)",
+                  borderWidth: 3,
+                  fill: true,
+                  tension: 0.4,
+                  pointBackgroundColor: "#8f0000",
+                  pointBorderColor: "#fff",
+                  pointBorderWidth: 3,
+                  pointRadius: 6,
+                  pointHoverRadius: 8,
+                  pointHoverBackgroundColor: "#6b0000",
+                  pointHoverBorderWidth: 3,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: "rgba(0, 0, 0, 0.9)",
+                  padding: 16,
+                  titleColor: "#fff",
+                  titleFont: { size: 14, weight: "bold" },
+                  bodyColor: "#fff",
+                  bodyFont: { size: 13 },
+                  cornerRadius: 12,
+                  displayColors: false,
+                },
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: { stepSize: 1, font: { size: 12 } },
+                  grid: { color: "rgba(0, 0, 0, 0.06)", drawBorder: false },
+                },
+                x: {
+                  grid: { display: false },
+                  ticks: { font: { size: 12 } },
+                },
+              },
+            },
+          });
+        }
+
+        // Render status chart
+        function renderStatusChart(students) {
+          const ctx = document.getElementById("statusChart");
+          if (!ctx) return;
+
+          const statusCounts = {};
+          students.forEach((student) => {
+            const status = student.enrollment_status || "Unknown";
+            statusCounts[status] = (statusCounts[status] || 0) + 1;
+          });
+
+          if (statusChart) statusChart.destroy();
+
+          statusChart = new Chart(ctx, {
+            type: "doughnut",
+            data: {
+              labels: Object.keys(statusCounts),
+              datasets: [
+                {
+                  data: Object.values(statusCounts),
+                  backgroundColor: ["#10b981", "#f59e0b", "#3b82f6", "#ef4444"],
+                  borderWidth: 4,
+                  borderColor: "#fff",
+                  hoverOffset: 8,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: "bottom",
+                  labels: {
+                    padding: 20,
+                    usePointStyle: true,
+                    pointStyle: "circle",
+                    font: { size: 13, weight: "600" },
+                  },
+                },
+                tooltip: {
+                  backgroundColor: "rgba(0, 0, 0, 0.9)",
+                  padding: 12,
+                  cornerRadius: 8,
+                  bodyFont: { size: 13 },
+                },
+              },
+            },
+          });
+        }
+
+        // Utility functions
+        function animateCounter(elementId, targetValue, duration = 1200) {
+          const element = document.getElementById(elementId);
+          if (!element) return;
+
+          const startValue = 0;
+          const increment = targetValue / (duration / 16);
+          let currentValue = startValue;
+
+          const timer = setInterval(() => {
+            currentValue += increment;
+            if (currentValue >= targetValue) {
+              element.textContent = targetValue.toLocaleString();
+              clearInterval(timer);
+            } else {
+              element.textContent = Math.floor(currentValue).toLocaleString();
+            }
+          }, 16);
+        }
+
+        function formatCurrency(amount) {
+          return (
+            "₱" +
+            amount.toLocaleString("en-PH", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          );
+        }
+
+        function getTimeAgo(date) {
+          const seconds = Math.floor((new Date() - date) / 1000);
+          const intervals = {
+            year: 31536000,
+            month: 2592000,
+            week: 604800,
+            day: 86400,
+            hour: 3600,
+            minute: 60,
+          };
+
+          for (const [unit, secondsInUnit] of Object.entries(intervals)) {
+            const interval = Math.floor(seconds / secondsInUnit);
+            if (interval >= 1) {
+              return `${interval} ${unit}${interval > 1 ? "s" : ""} ago`;
+            }
+          }
+          return "Just now";
+        }
+
+        function updateLastUpdateTime() {
+          const el = document.getElementById("lastUpdate");
+          if (el) el.textContent = "Just now";
+        }
+
+        function refreshData() {
+          initializeDashboard();
+        }
+
+        function navigateToSection(section) {
+          console.log("Navigate to:", section);
+          // Integrate with your navigation system
+        }
+      }
+    </script>
+  </body>
+</html>

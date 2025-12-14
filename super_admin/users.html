@@ -1,0 +1,608 @@
+<!-- Main Users Screen -->
+<div id="usersScreen" class="content-screen">
+  <div class="p-6">
+    <!-- Header Section -->
+    <div class="mb-6">
+      <div
+        class="flex flex-col md:flex-row md:justify-between md:items-center gap-4"
+      >
+        <div>
+          <h1 class="text-3xl font-extrabold text-gray-800">User Management</h1>
+          <p class="text-gray-500 mt-1">Manage system users and permissions</p>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button
+            id="addUserBtn"
+            class="bg-gradient-to-r from-[#8f0000] to-[#c41e3a] hover:from-[#a51c1c] hover:to-[#d63447] text-white px-5 py-2 rounded-lg flex items-center shadow-md transition-all duration-300"
+          >
+            <svg
+              class="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+              ></path>
+            </svg>
+            Add New User
+          </button>
+
+          <button
+            id="importUsersBtn"
+            class="bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 px-5 py-2 rounded-lg flex items-center shadow-sm transition-all duration-300"
+          >
+            <svg
+              class="w-4 h-4 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+              ></path>
+            </svg>
+            Import Student Accounts
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enhanced Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <!-- Total Users Card -->
+      <div
+        class="stat-card bg-white rounded-xl shadow-sm p-6 border border-gray-100 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1"
+      >
+        <div class="flex items-start justify-between mb-4">
+          <div class="p-3 rounded-xl bg-blue-50 shadow-sm">
+            <svg
+              class="w-6 h-6 text-blue-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+              ></path>
+            </svg>
+          </div>
+          <span
+            class="text-xs font-medium text-green-600 bg-green-50 px-2 py-1 rounded-full"
+          >
+            +12.5%
+          </span>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-500 mb-1">Total Users</p>
+          <div class="flex items-baseline">
+            <p class="text-2xl font-bold text-gray-800" id="totalUsers">
+              2,847
+            </p>
+            <span class="ml-2 text-xs text-gray-500">+24 this week</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Users Card -->
+      <div
+        class="stat-card bg-white rounded-xl shadow-sm p-6 border border-gray-100 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1"
+      >
+        <div class="flex items-start justify-between mb-4">
+          <div class="p-3 rounded-xl bg-purple-50 shadow-sm">
+            <svg
+              class="w-6 h-6 text-purple-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+              ></path>
+            </svg>
+          </div>
+          <span
+            class="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded-full"
+          >
+            -2.1%
+          </span>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-500 mb-1">Admin Users</p>
+          <div class="flex items-baseline">
+            <p class="text-2xl font-bold text-gray-800" id="adminUsers">143</p>
+            <span class="ml-2 text-xs text-gray-500">5.0% of total</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Cards for Better Layout -->
+      <div
+        class="stat-card bg-white rounded-xl shadow-sm p-6 border border-gray-100 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1"
+      >
+        <div class="flex items-start justify-between mb-4">
+          <div class="p-3 rounded-xl bg-green-50 shadow-sm">
+            <svg
+              class="w-6 h-6 text-green-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 10V3L4 14h7v7l9-11h-7z"
+              ></path>
+            </svg>
+          </div>
+          <span
+            class="text-xs font-medium text-green-600 bg-green-50 px-2 py-1 rounded-full"
+          >
+            +8.3%
+          </span>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-500 mb-1">Active Sessions</p>
+          <div class="flex items-baseline">
+            <p class="text-2xl font-bold text-gray-800">327</p>
+            <span class="ml-2 text-xs text-gray-500">+18 today</span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="stat-card bg-white rounded-xl shadow-sm p-6 border border-gray-100 hover:shadow-md transition-all duration-300 transform hover:-translate-y-1"
+      >
+        <div class="flex items-start justify-between mb-4">
+          <div class="p-3 rounded-xl bg-amber-50 shadow-sm">
+            <svg
+              class="w-6 h-6 text-amber-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+              ></path>
+            </svg>
+          </div>
+          <span
+            class="text-xs font-medium text-green-600 bg-green-50 px-2 py-1 rounded-full"
+          >
+            +15.7%
+          </span>
+        </div>
+        <div>
+          <p class="text-sm font-medium text-gray-500 mb-1">
+            New Registrations
+          </p>
+          <div class="flex items-baseline">
+            <p class="text-2xl font-bold text-gray-800">42</p>
+            <span class="ml-2 text-xs text-gray-500">+7 yesterday</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role-based Tables Container -->
+    <div id="roleTablesContainer" class="space-y-6">
+      <!-- Tables will be dynamically inserted here -->
+    </div>
+  </div>
+</div>
+
+<!-- View/Edit User Modal -->
+<div
+  id="viewUserModal"
+  class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+>
+  <div
+    class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl relative border border-gray-100 overflow-hidden transform transition-all"
+  >
+    <button
+      id="closeViewUser"
+      class="absolute top-4 right-4 text-gray-400 hover:text-[#8f0000] hover:rotate-90 text-2xl w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all duration-300 z-10"
+    >
+      &times;
+    </button>
+
+    <div class="relative flex items-stretch">
+      <div
+        class="w-64 bg-gradient-to-br from-[#8f0000] to-[#c41e3a] p-8 flex flex-col justify-center items-center text-white"
+      >
+        <div
+          class="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4 shadow-lg"
+        >
+          <svg
+            class="w-10 h-10 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+            ></path>
+          </svg>
+        </div>
+        <h2 class="text-3xl font-bold text-center mb-2">User Details</h2>
+        <p class="text-white/80 text-sm text-center">
+          View and manage user information
+        </p>
+      </div>
+
+      <div class="flex-1 p-8">
+        <div id="viewUserFields" class="grid grid-cols-2 gap-x-6 gap-y-4">
+          <div class="group">
+            <p
+              class="text-gray-500 text-xs uppercase tracking-wide font-semibold mb-1"
+            >
+              Username
+            </p>
+            <p
+              id="viewUsername"
+              class="font-semibold text-gray-800 text-lg bg-gray-50 px-4 py-2.5 rounded-xl group-hover:bg-gray-100 transition-colors"
+            ></p>
+          </div>
+          <div class="group">
+            <p
+              class="text-gray-500 text-xs uppercase tracking-wide font-semibold mb-1"
+            >
+              Email
+            </p>
+            <p
+              id="viewEmail"
+              class="font-medium text-gray-800 bg-gray-50 px-4 py-2.5 rounded-xl group-hover:bg-gray-100 transition-colors"
+            ></p>
+          </div>
+          <div class="group">
+            <p
+              class="text-gray-500 text-xs uppercase tracking-wide font-semibold mb-1"
+            >
+              Role
+            </p>
+            <p
+              id="viewRole"
+              class="font-medium text-gray-800 bg-gray-50 px-4 py-2.5 rounded-xl group-hover:bg-gray-100 transition-colors"
+            ></p>
+          </div>
+          <div class="group">
+            <p
+              class="text-gray-500 text-xs uppercase tracking-wide font-semibold mb-1"
+            >
+              Status
+            </p>
+            <p
+              id="viewStatus"
+              class="font-medium text-gray-800 bg-gray-50 px-4 py-2.5 rounded-xl inline-flex items-center group-hover:bg-gray-100 transition-colors"
+            >
+              <span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>
+              <span id="viewStatusText"></span>
+            </p>
+          </div>
+          <div class="group col-span-2">
+            <p
+              class="text-gray-500 text-xs uppercase tracking-wide font-semibold mb-1"
+            >
+              Password Hash
+            </p>
+            <p
+              id="viewpass"
+              class="font-mono text-xs text-gray-600 bg-gray-50 px-4 py-2.5 rounded-xl truncate group-hover:bg-gray-100 transition-colors"
+            ></p>
+          </div>
+        </div>
+
+        <div
+          id="editUserFields"
+          class="hidden grid grid-cols-2 gap-x-6 gap-y-4"
+        >
+          <div>
+            <label class="text-gray-700 text-sm font-semibold mb-2 block"
+              >Username</label
+            >
+            <input
+              type="text"
+              id="editUsername"
+              class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:border-[#8f0000] focus:ring-4 focus:ring-[#8f0000]/10 focus:outline-none transition-all"
+            />
+          </div>
+          <div>
+            <label class="text-gray-700 text-sm font-semibold mb-2 block"
+              >Email</label
+            >
+            <input
+              type="email"
+              id="editEmail"
+              class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:border-[#8f0000] focus:ring-4 focus:ring-[#8f0000]/10 focus:outline-none transition-all"
+            />
+          </div>
+          <div>
+            <label class="text-gray-700 text-sm font-semibold mb-2 block"
+              >Password</label
+            >
+            <input
+              type="password"
+              id="editPassword"
+              class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:border-[#8f0000] focus:ring-4 focus:ring-[#8f0000]/10 focus:outline-none transition-all"
+            />
+          </div>
+          <div>
+            <label class="text-gray-700 text-sm font-semibold mb-2 block"
+              >Role</label
+            >
+            <select
+              id="editRole"
+              class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:border-[#8f0000] focus:ring-4 focus:ring-[#8f0000]/10 focus:outline-none transition-all bg-white"
+            >
+              <option value="1">Admin</option>
+              <option value="2">Registrar</option>
+              <option value="3">Cashier</option>
+              <option value="4">Accounting</option>
+              <option value="5">Dept. Head</option>
+              <option value="8">Teacher</option>
+              <option value="6">Student</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-8 flex flex-wrap gap-3 pt-6 border-t border-gray-100">
+          <button
+            id="toggleStatusBtn"
+            class="flex-1 min-w-fit px-5 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 hover:shadow-md active:scale-95 transition-all duration-200"
+          >
+            Toggle Status
+          </button>
+          <button
+            id="editUserBtn"
+            class="flex-1 min-w-fit px-5 py-3 bg-gray-800 text-white rounded-xl font-semibold hover:bg-gray-900 hover:shadow-lg hover:shadow-gray-800/30 active:scale-95 transition-all duration-200"
+          >
+            Edit
+          </button>
+          <button
+            id="deleteUserBtn"
+            class="flex-1 min-w-fit px-5 py-3 bg-gradient-to-r from-[#8f0000] to-[#c41e3a] text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-[#8f0000]/30 hover:scale-105 active:scale-95 transition-all duration-200"
+          >
+            Delete
+          </button>
+          <button
+            id="saveUserBtn"
+            class="hidden w-full px-5 py-3 bg-gradient-to-r from-[#8f0000] to-[#c41e3a] text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-[#8f0000]/30 hover:scale-105 active:scale-95 transition-all duration-200"
+          >
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add User Modal -->
+<div
+  id="addUserModal"
+  class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+>
+  <div
+    class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl relative border border-gray-100 overflow-hidden transform transition-all"
+  >
+    <button
+      id="closeAddUserModal"
+      class="absolute top-4 right-4 text-gray-400 hover:text-[#8f0000] hover:rotate-90 text-2xl w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all duration-300 z-10"
+    >
+      &times;
+    </button>
+
+    <div class="relative flex items-stretch">
+      <div
+        class="w-64 bg-gradient-to-br from-[#8f0000] to-[#c41e3a] p-8 flex flex-col justify-center items-center text-white"
+      >
+        <div
+          class="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4 shadow-lg"
+        >
+          <svg
+            class="w-10 h-10 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"
+            ></path>
+          </svg>
+        </div>
+        <h2 class="text-3xl font-bold text-center mb-2">Add User</h2>
+        <p class="text-white/80 text-sm text-center">
+          Create a new user account
+        </p>
+      </div>
+
+      <div class="flex-1 p-8">
+        <form id="addUserForm" class="space-y-4">
+          <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+            <div>
+              <label class="text-gray-700 text-sm font-semibold mb-2 block"
+                >Username</label
+              >
+              <input
+                type="text"
+                id="username"
+                class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:border-[#8f0000] focus:ring-4 focus:ring-[#8f0000]/10 focus:outline-none transition-all"
+                required
+              />
+            </div>
+            <div>
+              <label class="text-gray-700 text-sm font-semibold mb-2 block"
+                >Email</label
+              >
+              <input
+                type="email"
+                id="email"
+                class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:border-[#8f0000] focus:ring-4 focus:ring-[#8f0000]/10 focus:outline-none transition-all"
+                required
+              />
+            </div>
+            <div>
+              <label class="text-gray-700 text-sm font-semibold mb-2 block"
+                >Password</label
+              >
+              <input
+                type="password"
+                id="password_hash"
+                class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:border-[#8f0000] focus:ring-4 focus:ring-[#8f0000]/10 focus:outline-none transition-all"
+                required
+              />
+            </div>
+            <div>
+              <label class="text-gray-700 text-sm font-semibold mb-2 block"
+                >Role</label
+              >
+              <select
+                id="role_name"
+                class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:border-[#8f0000] focus:ring-4 focus:ring-[#8f0000]/10 focus:outline-none transition-all bg-white"
+              >
+                <option value="Admin">Admin</option>
+                <option value="Registrar">Registrar</option>
+                <option value="Cashier">Cashier</option>
+                <option value="Accounting">Accounting</option>
+                <option value="Dept.Head">Dept. Head</option>
+                <option value="Teacher">Teacher</option>
+                <option value="Student">Student</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-3 pt-6 border-t border-gray-100 mt-6">
+            <button
+              type="button"
+              id="cancelUser"
+              class="flex-1 px-5 py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 hover:shadow-md active:scale-95 transition-all duration-200"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="flex-1 px-5 py-3 bg-gradient-to-r from-[#8f0000] to-[#c41e3a] text-white rounded-xl font-semibold hover:shadow-lg hover:shadow-[#8f0000]/30 hover:scale-105 active:scale-95 transition-all duration-200"
+            >
+              Add User
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import Users Modal -->
+<div
+  id="importUsersModal"
+  class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+>
+  <div
+    class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl relative border border-gray-100 overflow-hidden transform transition-all"
+  >
+    <button
+      id="closeImportModal"
+      class="absolute top-4 right-4 text-gray-400 hover:text-[#8f0000] hover:rotate-90 text-2xl w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-all duration-300 z-10"
+    >
+      &times;
+    </button>
+
+    <div class="relative grid grid-cols-[256px_1fr] min-h-[500px]">
+      <div
+        class="bg-gradient-to-br from-[#8f0000] to-[#c41e3a] p-8 flex flex-col justify-center items-center text-white"
+      >
+        <div
+          class="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-4 shadow-lg"
+        >
+          <svg
+            class="w-10 h-10 text-white"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+            ></path>
+          </svg>
+        </div>
+        <h2 class="text-3xl font-bold text-center mb-2">Import Users</h2>
+        <p class="text-white/80 text-sm text-center">
+          Upload CSV to add multiple users
+        </p>
+      </div>
+
+      <div class="p-8 flex flex-col justify-center overflow-auto">
+        <p class="text-gray-600 mb-6 text-lg">
+          Select a CSV file to import user data. Ensure your file matches the
+          format below:
+        </p>
+        <div class="space-y-4">
+          <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <p class="text-sm font-medium text-gray-700 mb-2">
+              Expected CSV Format (first row = headers):
+            </p>
+            <pre
+              class="text-xs text-gray-600 bg-white p-3 rounded border overflow-x-auto"
+            >
+username,email,password_hash,role_name,status
+john_doe,john@example.com,hashedpass123,Admin,active
+jane_smith,jane@example.com,hashedpass456,Student,inactive</pre
+            >
+            <p class="text-xs text-gray-500 mt-2">
+              Notes: Passwords should be hashed or plain (server will handle).
+              Roles: Admin, Registrar, etc. Status: active/inactive.
+            </p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Choose CSV File</label
+            >
+            <input
+              type="file"
+              id="importCSVFile"
+              accept=".csv"
+              class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 focus:border-[#8f0000] focus:ring-4 focus:ring-[#8f0000]/10 focus:outline-none transition-all file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#8f0000] file:text-white hover:file:bg-red-600"
+              required
+            />
+          </div>
+          <button
+            id="importCSV"
+            class="w-full px-6 py-3 bg-gradient-to-r from-[#8f0000] to-[#c41e3a] text-white rounded-2xl font-semibold hover:shadow-lg hover:shadow-[#8f0000]/30 hover:scale-105 active:scale-95 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled
+          >
+            Import Users
+          </button>
+        </div>
+        <p class="text-xs text-gray-500 mt-4 text-center">
+          File size limit: 5MB. Large imports may take time.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="users.js"></script>

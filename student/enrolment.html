@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal - Enrollment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#8f0000",
+            secondary: "#FFD700",
+            grayuni: "#6B7280",
+            light: "#ffffff",
+          },
+          animation: {
+            "fade-in": "fadeIn 0.6s ease-out forwards",
+            "slide-up": "slideUp 0.8s ease-out forwards",
+          },
+          keyframes: {
+            fadeIn: {
+              "0%": { opacity: "0", transform: "translateY(20px)" },
+              "100%": { opacity: "1", transform: "translateY(0)" },
+            },
+            slideUp: {
+              "0%": { opacity: "0", transform: "translateY(40px)" },
+              "100%": { opacity: "1", transform: "translateY(0)" },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8edf2 100%);
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar-gradient {
+      background: linear-gradient(180deg, #8f0000 0%, #7a0000 100%);
+    }
+
+    .mobile-menu {
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mobile-menu.active {
+      transform: translateX(0);
+    }
+
+    @media (max-width: 767px) {
+      .mobile-menu {
+        width: 280px;
+        max-width: 85vw;
+        height: 100vh;
+        overflow-y: auto;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .mobile-menu {
+        transform: translateX(0) !important;
+        position: relative;
+        overflow-y: hidden;
+      }
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 15;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Enhanced Card Styles */
+    .card-hover {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-hover::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(143, 0, 0, 0.15);
+    }
+
+    .card-hover:hover::before {
+      left: 100%;
+    }
+
+    /* Modern Card Design */
+    .stat-card {
+      background: white;
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(143, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(143, 0, 0, 0.03) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Form Section Enhancement */
+    .form-section {
+      background: white;
+      border-radius: 1.25rem;
+      padding: 2rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(143, 0, 0, 0.08);
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .form-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #8f0000, #c41e3a);
+      border-radius: 1.25rem 1.25rem 0 0;
+    }
+
+    @media (min-width: 640px) {
+      .form-section {
+        padding: 2.5rem;
+      }
+    }
+
+    /* Enhanced Input Styles */
+    .form-input {
+      width: 100%;
+      padding: 0.875rem 1.125rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 0.75rem;
+      font-size: 0.9375rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: #fafbfc;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #8f0000;
+      box-shadow: 0 0 0 4px rgba(143, 0, 0, 0.08);
+      background: white;
+      transform: translateY(-1px);
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 0.625rem;
+      letter-spacing: 0.01em;
+    }
+
+    /* Modern Badge Styles */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.625rem 1.25rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.875rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      letter-spacing: 0.025em;
+    }
+
+    /* Enhanced Tab Styles */
+    .tab-button {
+      padding: 1rem 1.75rem;
+      font-weight: 700;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      white-space: nowrap;
+      position: relative;
+      color: #6b7280;
+    }
+
+    .tab-button::before {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #8f0000, #c41e3a);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .tab-button.active {
+      color: #8f0000;
+    }
+
+    .tab-button.active::before {
+      transform: scaleX(1);
+    }
+
+    .tab-button:hover:not(.active) {
+      color: #374151;
+      background: linear-gradient(180deg, transparent, rgba(143, 0, 0, 0.03));
+    }
+
+    /* Enhanced Subject Checkbox */
+    .subject-checkbox {
+      width: 1.375rem;
+      height: 1.375rem;
+      border: 2px solid #d1d5db;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .subject-checkbox:checked {
+      background-color: #8f0000;
+      border-color: #8f0000;
+      transform: scale(1.1);
+    }
+
+    .subject-checkbox:hover {
+      border-color: #8f0000;
+      transform: scale(1.05);
+    }
+
+    /* Info Card Styles */
+    .info-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      border: 2px solid #e5e7eb;
+      transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+      border-color: #d1d5db;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Gradient Icon Background */
+    .icon-gradient {
+      background: linear-gradient(135deg, #8f0000 0%, #c41e3a 100%);
+      box-shadow: 0 4px 12px rgba(143, 0, 0, 0.25);
+    }
+
+    /* Action Button Enhancement */
+    .action-btn {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .action-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .action-btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(143, 0, 0, 0.3);
+    }
+
+    /* Subject List Item */
+    .subject-item {
+      background: white;
+      border: 2px solid #f3f4f6;
+      border-radius: 0.875rem;
+      padding: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .subject-item:hover {
+      border-color: #8f0000;
+      box-shadow: 0 4px 12px rgba(143, 0, 0, 0.1);
+      transform: translateX(4px);
+    }
+
+    .subject-item.selected {
+      background: linear-gradient(135deg, #fef2f2 0%, #fff5f5 100%);
+      border-color: #8f0000;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+      border: 2px solid #e5e7eb;
+      border-radius: 1.25rem;
+      padding: 2rem;
+    }
+
+    /* Animated Loading */
+    @keyframes shimmer {
+      0% { background-position: -1000px 0; }
+      100% { background-position: 1000px 0; }
+    }
+
+    .loading-shimmer {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 1000px 100%;
+      animation: shimmer 2s infinite;
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased">
+  <!-- Mobile Overlay -->
+  <div id="overlay" class="overlay md:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside class="mobile-menu fixed md:sticky top-0 left-0 h-screen sidebar-gradient text-white w-64 flex-shrink-0 shadow-2xl z-20 flex flex-col">
+      <!-- Sidebar Header -->
+      <div class="p-6 border-b border-white/20">
+        <button id="closeMenu" class="md:hidden absolute top-4 right-4 text-white/80 hover:text-white transition-colors">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <div class="flex items-center space-x-3">
+          <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+            <i class="fas fa-graduation-cap text-2xl"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg">Student Portal</h1>
+            <p class="text-xs text-white/70">ENROLLMENT</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Info -->
+      <div class="px-6 py-4 border-b border-white/20">
+        <p class="text-xs text-white/70 mb-1">Student ID</p>
+        <p class="font-bold text-sm student-id">Loading...</p>
+        <p class="text-xs text-white/70 mt-2">Name</p>
+        <p class="font-bold text-sm student-name">Loading...</p>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+        <a href="./dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all">
+          <i class="fas fa-home w-5"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="./grades.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all">
+          <i class="fas fa-chart-line w-5"></i>
+          <span>My Grades</span>
+        </a>
+        <a href="./payment.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all">
+          <i class="fas fa-credit-card w-5"></i>
+          <span>Payments</span>
+        </a>
+        <a href="./schedule.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all">
+          <i class="fas fa-calendar w-5"></i>
+          <span>Schedule</span>
+        </a>
+        <a href="./enrolmentF.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white/20 backdrop-blur-sm text-white font-semibold transition-all hover:bg-white/30">
+          <i class="fas fa-file-alt w-5"></i>
+          <span>Enrollment</span>
+        </a>
+        <a href="./profile.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all">
+          <i class="fas fa-user w-5"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <!-- Logout -->
+      <div class="p-4 border-t border-white/20">
+        <a href="/index.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-red-600/30 hover:text-white transition-all">
+          <i class="fas fa-sign-out-alt w-5"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-4 text-xs text-white/50 text-center border-t border-white/20">
+        © 2024 University Portal
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-x-hidden">
+      <!-- Page Header -->
+      <header class="bg-white shadow-sm sticky top-0 z-10 border-b border-gray-200">
+        <div class="px-4 sm:px-6 lg:px-8 py-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+              <button id="mobileMenuButton" class="md:hidden text-gray-600 hover:text-gray-900">
+                <i class="fas fa-bars text-2xl"></i>
+              </button>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-900">Enrollment Portal</h2>
+                <p class="text-sm text-gray-600">Manage your enrollment for the semester</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+        <!-- Enrollment Period Card -->
+        <div class="form-section mb-8 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <h3 class="text-xl font-bold text-gray-900 flex items-center gap-3">
+              <div class="w-10 h-10 icon-gradient rounded-lg flex items-center justify-center">
+                <i class="fas fa-calendar-check text-white"></i>
+              </div>
+              Enrollment Period
+            </h3>
+            <span id="enrollmentStatus" class="status-badge bg-gray-100 text-gray-700 w-fit">
+              <i class="fas fa-circle-notch fa-spin"></i>
+              Loading...
+            </span>
+          </div>
+          <div id="enrollmentPeriodInfo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Overview Section Header -->
+        <div class="bg-white rounded-t-2xl shadow-lg border-2 border-gray-100 border-b-0 animate-slide-up">
+          <div class="px-6 py-4 border-b-2 border-gray-100">
+            <h3 class="text-xl font-bold text-primary flex items-center gap-2">
+              <i class="fas fa-info-circle"></i>
+              Overview
+            </h3>
+          </div>
+        </div>
+
+        <!-- Tab Content Container -->
+        <div class="bg-white rounded-b-2xl shadow-lg border-2 border-gray-100 border-t-0 p-6 sm:p-8 animate-slide-up">
+          
+          <!-- Overview Tab -->
+          <div id="tab-overview" class="tab-content">
+            
+            <!-- Quick Actions Card -->
+            <div class="stat-card card-hover mb-8">
+              <div class="flex items-center gap-4 mb-6">
+                <div class="w-14 h-14 icon-gradient rounded-xl flex items-center justify-center text-white">
+                  <i class="fas fa-bolt text-2xl"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Quick Actions</p>
+                  <p class="text-sm text-gray-600">Get started with your enrollment</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <button onclick="window.location.href='./enrolmentForm.html'" class="action-btn w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 shadow-lg">
+                  <i class="fas fa-plus-circle mr-2"></i>Start Enrollment
+                </button>
+                <button onclick="window.location.href='./regform.html'" class="action-btn w-full bg-gradient-to-r from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-200 text-primary font-bold py-4 px-6 rounded-xl transition-all duration-300 border-2 border-primary/20 shadow-md">
+                  <i class="fas fa-eye mr-2"></i>View Registration
+                </button>
+                <button class="action-btn w-full bg-gradient-to-r from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-200 text-primary font-bold py-4 px-6 rounded-xl transition-all duration-300 border-2 border-primary/20 shadow-md">
+                  <i class="fas fa-print mr-2"></i>Print Form
+                </button>
+              </div>
+            </div>
+
+            <!-- Information Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="info-card">
+                <div class="flex items-start gap-4">
+                  <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-info-circle text-blue-600 text-xl"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-gray-900 mb-2">Enrollment Guidelines</h4>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                      Please ensure all required documents are ready before starting the enrollment process. Contact the registrar's office if you need assistance.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-card">
+                <div class="flex items-start gap-4">
+                  <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-gray-900 mb-2">Requirements Checklist</h4>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                      <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Valid Student ID</li>
+                      <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Cleared Financial Obligations</li>
+                      <li class="flex items-center gap-2"><i class="fas fa-check text-green-500 text-xs"></i> Completed Registration Form</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Registration Form Tab -->
+          <div id="tab-registration" class="tab-content hidden">
+            <div class="mb-8">
+              <h3 class="text-2xl font-bold text-gray-900 mb-2">Student Registration Information</h3>
+              <p class="text-gray-600">Review your registration details below</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              
+              <!-- Personal Information Section -->
+              <div class="space-y-5">
+                <div class="flex items-center gap-3 mb-6">
+                  <div class="w-10 h-10 icon-gradient rounded-lg flex items-center justify-center">
+                    <i class="fas fa-user text-white"></i>
+                  </div>
+                  <h4 class="font-bold text-lg text-gray-900">Personal Information</h4>
+                </div>
+                <div>
+                  <label class="form-label">Student ID</label>
+                  <input type="text" id="regStudentId" class="form-input bg-gray-50" readonly />
+                </div>
+                <div>
+                  <label class="form-label">Full Name</label>
+                  <input type="text" id="regFullName" class="form-input bg-gray-50" readonly />
+                </div>
+                <div>
+                  <label class="form-label">Email</label>
+                  <input type="email" id="regEmail" class="form-input bg-gray-50" readonly />
+                </div>
+                <div>
+                  <label class="form-label">Date of Birth</label>
+                  <input type="text" id="regDob" class="form-input bg-gray-50" readonly />
+                </div>
+              </div>
+
+              <!-- Academic Information Section -->
+              <div class="space-y-5">
+                <div class="flex items-center gap-3 mb-6">
+                  <div class="w-10 h-10 icon-gradient rounded-lg flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-white"></i>
+                  </div>
+                  <h4 class="font-bold text-lg text-gray-900">Academic Information</h4>
+                </div>
+                <div>
+                  <label class="form-label">Program</label>
+                  <input type="text" id="regProgram" class="form-input bg-gray-50" readonly />
+                </div>
+                <div>
+                  <label class="form-label">Year Level</label>
+                  <input type="text" id="regYearLevel" class="form-input bg-gray-50" readonly />
+                </div>
+                <div>
+                  <label class="form-label">Admission Year</label>
+                  <input type="text" id="regAdmissionYear" class="form-input bg-gray-50" readonly />
+                </div>
+                <div>
+                  <label class="form-label">Current Semester</label>
+                  <input type="text" id="regCurrentSemester" class="form-input bg-gray-50" readonly />
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Info Notice -->
+            <div class="mt-8 p-5 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-xl">
+              <div class="flex gap-4">
+                <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                  <i class="fas fa-info-circle text-white text-lg"></i>
+                </div>
+                <div>
+                  <p class="font-bold text-blue-900 mb-2">Registration Information</p>
+                  <p class="text-sm text-blue-800 leading-relaxed">
+                    Please verify that all information above is correct. If you notice any discrepancies, 
+                    please contact the registrar's office before proceeding with enrollment.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enrollment Form Tab -->
+          <div id="tab-enrollment" class="tab-content hidden">
+            <form id="enrollmentForm" class="space-y-8">
+              <div class="mb-8">
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">New Enrollment Application</h3>
+                <p class="text-gray-600">Complete the form below to enroll for the semester</p>
+              </div>
+
+              <!-- Student & Program Information -->
+              <div class="bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border-2 border-gray-200">
+                <h4 class="font-bold text-gray-900 mb-5 flex items-center gap-2">
+                  <i class="fas fa-id-card text-primary"></i>
+                  Student & Program Details
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <label class="form-label">Student ID</label>
+                    <input type="text" id="enrollStudentId" class="form-input bg-white" readonly />
+                  </div>
+                  <div>
+                    <label class="form-label">Program</label>
+                    <input type="text" id="enrollProgram" class="form-input bg-white" readonly />
+                  </div>
+                  <div>
+                    <label class="form-label">Semester <span class="text-red-500">*</span></label>
+                    <select id="enrollSemester" class="form-input" required>
+                      <option value="">Select Semester</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label">Tuition Scheme <span class="text-red-500">*</span></label>
+                    <select id="enrollScheme" class="form-input" required>
+                      <option value="">Select Payment Scheme</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Available Subjects Section -->
+              <div class="bg-white border-2 border-gray-200 rounded-xl p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                  <h4 class="font-bold text-gray-900 flex items-center gap-2">
+                    <i class="fas fa-book-open text-primary text-lg"></i>
+                    Available Subjects
+                  </h4>
+                  <span id="selectedUnitsCount" class="text-sm font-semibold text-gray-600 bg-gray-100 px-4 py-2 rounded-full">
+                    0 subjects selected (0 units)
+                  </span>
+                </div>
+                <div id="subjectsList" class="space-y-3">
+                  <p class="text-sm text-gray-500 text-center py-8">Loading available subjects...</p>
+                </div>
+              </div>
+
+              <!-- Enrollment Summary -->
+              <div class="summary-card">
+                <h4 class="font-bold text-gray-900 mb-6 flex items-center gap-2">
+                  <i class="fas fa-clipboard-check text-primary text-lg"></i>
+                  Enrollment Summary
+                </h4>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div class="text-center p-4 bg-white rounded-xl border-2 border-gray-200">
+                    <p class="text-xs text-gray-600 uppercase tracking-wide mb-2 font-semibold">Total Subjects</p>
+                    <p id="summarySubjects" class="font-bold text-3xl text-primary">0</p>
+                  </div>
+                  <div class="text-center p-4 bg-white rounded-xl border-2 border-gray-200">
+                    <p class="text-xs text-gray-600 uppercase tracking-wide mb-2 font-semibold">Total Units</p>
+                    <p id="summaryUnits" class="font-bold text-3xl text-primary">0</p>
+                  </div>
+                  <div class="text-center p-4 bg-white rounded-xl border-2 border-gray-200">
+                    <p class="text-xs text-gray-600 uppercase tracking-wide mb-2 font-semibold">Tuition Scheme</p>
+                    <p id="summaryScheme" class="font-bold text-lg text-gray-800">-</p>
+                  </div>
+                  <div class="text-center p-4 bg-white rounded-xl border-2 border-gray-200">
+                    <p class="text-xs text-gray-600 uppercase tracking-wide mb-2 font-semibold">Semester</p>
+                    <p id="summarySemester" class="font-bold text-lg text-gray-800">-</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                <button type="button" onclick="switchTab('overview')" class="action-btn flex-1 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 text-gray-700 font-bold py-4 px-8 rounded-xl transition-all duration-300 border-2 border-gray-300 shadow-md">
+                  <i class="fas fa-times mr-2"></i>Cancel
+                </button>
+                <button type="submit" class="action-btn flex-1 bg-gradient-to-r from-primary to-red-700 hover:from-red-700 hover:to-primary text-white font-bold py-4 px-8 rounded-xl transition-all duration-300 shadow-lg">
+                  <i class="fas fa-paper-plane mr-2"></i>Submit Enrollment
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- External JavaScript -->
+  <script src="enrollment.js"></script>
+</body>
+</html>

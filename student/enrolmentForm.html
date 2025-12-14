@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pre-Enrollment Form</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- University Color Scheme -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#8f0000", // Maroon
+              secondary: "#FFD700", // Gold
+              grayuni: "#6B7280", // Neutral Gray
+              light: "#ffffff", // White
+            },
+            animation: {
+              "fade-in": "fadeIn 0.6s ease-out forwards",
+              "slide-up": "slideUp 0.8s ease-out forwards",
+              "pulse-soft": "pulseSoft 2s ease-in-out infinite",
+            },
+            keyframes: {
+              fadeIn: {
+                "0%": { opacity: "0", transform: "translateY(20px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              slideUp: {
+                "0%": { opacity: "0", transform: "translateY(40px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              pulseSoft: {
+                "0%, 100%": { transform: "scale(1)" },
+                "50%": { transform: "scale(1.05)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="tuition_scheme.js"></script>
+
+    <style>
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .gradient-text {
+        background: linear-gradient(135deg, #8f0000, #ffd700);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .card-hover {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+
+      .card-hover:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      }
+
+      .progress-bar {
+        background: linear-gradient(90deg, #8f0000, #ffd700);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .progress-bar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        animation: shimmer 2s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          left: -100%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+
+      .step {
+        display: none;
+      }
+
+      .step.active {
+        display: block;
+        animation: fadeIn 0.5s ease-in-out;
+      }
+
+      .subject-row {
+        transition: all 0.3s ease;
+      }
+
+      .subject-row:hover {
+        background-color: #f9fafb;
+      }
+
+      .scheme-card.selected {
+        border-color: #8f0000;
+        box-shadow: 0 0 0 3px rgba(143, 0, 0, 0.2);
+      }
+
+      .floating-element {
+        animation: float 6s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-slate-50 via-white to-blue-50 min-h-screen py-8 relative overflow-x-hidden"
+  >
+    <!-- Decorative background elements -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+      <div
+        class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl floating-element"
+      ></div>
+      <div
+        class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-secondary/10 rounded-full blur-3xl floating-element"
+        style="animation-delay: -2s"
+      ></div>
+      <div
+        class="absolute top-1/2 right-1/3 w-64 h-64 bg-blue-200/20 rounded-full blur-2xl floating-element"
+        style="animation-delay: -4s"
+      ></div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 relative z-10">
+      <!-- Header Section -->
+      <div
+        class="glass-effect shadow-2xl rounded-3xl p-6 mb-6 border border-white/30 animate-fade-in"
+      >
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h1
+              class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gray-800 via-primary to-secondary tracking-tight"
+            >
+              Pre-Enrollment Form
+            </h1>
+            <div class="flex flex-wrap gap-4 mt-2">
+              <p class="text-sm text-grayuni">
+                Course:
+                <span class="font-semibold text-primary" id="student_course"
+                  >Loading...</span
+                >
+              </p>
+              <p class="text-sm text-grayuni">
+                Year/Section:
+                <span class="font-semibold text-primary" id="year_level"
+                  >Loading...</span
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gradient-to-r from-primary/10 to-primary/5 p-4 rounded-2xl border border-primary/20"
+        >
+          <div>
+            <p class="text-sm">
+              <span class="font-semibold text-primary">Student Number:</span>
+              <span id="student_id">Loading...</span>
+            </p>
+            <p class="text-sm mt-2">
+              <span class="font-semibold text-primary">Student Name:</span>
+              <span id="student_name">Loading...</span>
+            </p>
+          </div>
+          <div>
+            <p class="text-sm">
+              <span class="font-semibold text-primary">📞 Contact#:</span>
+              09945037307
+            </p>
+            <p class="text-sm mt-2">
+              <span class="font-semibold text-primary">✉️ Email:</span>
+              <span id="email">Loading...</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enrollment Status Section -->
+      <div
+        id="enrollment-loading"
+        class="glass-effect shadow-2xl rounded-3xl p-6 mb-6 border border-white/30 animate-fade-in"
+      >
+        <div class="flex items-center justify-center">
+          <div
+            class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mr-3"
+          ></div>
+          <p class="text-lg font-medium text-gray-700">
+            Checking enrollment status...
+          </p>
+        </div>
+      </div>
+
+      <div
+        id="enrollment-message"
+        style="display: none"
+        class="glass-effect shadow-2xl rounded-3xl p-6 mb-6 border border-white/30 animate-fade-in"
+      >
+        <!-- Message will be populated by JavaScript -->
+      </div>
+
+      <!-- Enrollment Form (only shown when enrollment is open) -->
+      <div id="enrollment-form" style="display: none">
+        <!-- Progress Indicator -->
+        <div
+          class="glass-effect shadow-2xl rounded-3xl p-6 mb-6 border border-white/30 animate-fade-in"
+        >
+          <div class="flex justify-between mb-4">
+            <div class="text-center flex-1">
+              <div
+                class="w-10 h-10 mx-auto rounded-full bg-primary text-white flex items-center justify-center mb-2"
+              >
+                <span>1</span>
+              </div>
+              <p class="text-sm font-medium text-primary">Last Semester</p>
+            </div>
+            <div class="text-center flex-1">
+              <div
+                class="w-10 h-10 mx-auto rounded-full bg-gray-300 text-gray-600 flex items-center justify-center mb-2"
+              >
+                <span>2</span>
+              </div>
+              <p class="text-sm font-medium text-grayuni">Current Subjects</p>
+            </div>
+            <div class="text-center flex-1">
+              <div
+                class="w-10 h-10 mx-auto rounded-full bg-gray-300 text-gray-600 flex items-center justify-center mb-2"
+              >
+                <span>3</span>
+              </div>
+              <p class="text-sm font-medium text-grayuni">Payment Scheme</p>
+            </div>
+            <div class="text-center flex-1">
+              <div
+                class="w-10 h-10 mx-auto rounded-full bg-gray-300 text-gray-600 flex items-center justify-center mb-2"
+              >
+                <span>4</span>
+              </div>
+              <p class="text-sm font-medium text-grayuni">Review & Submit</p>
+            </div>
+          </div>
+          <div class="progress-bar h-2 rounded-full">
+            <div
+              class="progress-fill h-2 rounded-full"
+              style="width: 25%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Step 1: Last Semester Subjects -->
+        <div class="step active" id="step1">
+          <div
+            class="glass-effect shadow-2xl rounded-3xl p-6 mb-6 border border-white/30 animate-fade-in"
+          >
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                <i class="fas fa-history text-primary mr-3"></i>
+                SUBJECT(s) TAKEN LAST SEMESTER
+              </h2>
+              <span
+                class="bg-primary/10 text-primary text-xs font-medium px-2.5 py-0.5 rounded-full"
+                >Step 1 of 4</span
+              >
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead
+                  class="bg-gradient-to-r from-primary to-primary/90 text-white"
+                >
+                  <tr>
+                    <th class="px-4 py-3 text-left rounded-l-xl">
+                      Section Code
+                    </th>
+                    <th class="px-4 py-3 text-left">Subject Code</th>
+                    <th class="px-4 py-3 text-left">Subject Description</th>
+                    <th class="px-4 py-3 text-center">Final Grade</th>
+                    <th class="px-4 py-3 text-center rounded-r-xl">Units</th>
+                  </tr>
+                </thead>
+                <tbody id="subjectTableBody">
+                  <tr>
+                    <td colspan="5" class="text-center py-4 text-gray-500">
+                      <div class="flex items-center justify-center">
+                        <div
+                          class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mr-2"
+                        ></div>
+                        Loading subjects...
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+              <button
+                class="bg-gradient-to-r from-primary to-primary/90 text-white px-6 py-3 rounded-xl hover:shadow-lg font-semibold flex items-center transition-all duration-300 hover:scale-105"
+                onclick="nextStep(2)"
+              >
+                Continue <i class="fas fa-arrow-right ml-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Current Semester Subjects -->
+        <div class="step" id="step2">
+          <div
+            class="glass-effect shadow-2xl rounded-3xl p-6 mb-6 border border-white/30 animate-fade-in"
+          >
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                <i class="fas fa-book text-primary mr-3"></i>
+                SUBJECT(s) TO BE TAKEN - NEXT SEMESTER
+              </h2>
+              <span
+                class="bg-primary/10 text-primary text-xs font-medium px-2.5 py-0.5 rounded-full"
+                >Step 2 of 4</span
+              >
+            </div>
+
+            <!-- Select All Checkbox -->
+            <div
+              class="mb-4 flex items-center bg-gradient-to-r from-primary/5 to-primary/10 p-3 rounded-xl border border-primary/20"
+            >
+              <input
+                type="checkbox"
+                id="selectAllCheckbox"
+                class="w-4 h-4 text-primary mr-2 cursor-pointer"
+                onchange="toggleSelectAll(this)"
+              />
+              <label
+                for="selectAllCheckbox"
+                class="text-sm font-medium text-gray-700 cursor-pointer"
+              >
+                <i class="fas fa-check-double mr-1 text-primary"></i>
+                Select All Available Subjects
+              </label>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead
+                  class="bg-gradient-to-r from-primary to-primary/90 text-white"
+                >
+                  <tr>
+                    <th class="px-4 py-3 text-center rounded-l-xl w-12">
+                      <i class="fas fa-check-square"></i>
+                    </th>
+                    <th class="px-4 py-3 text-left">Subj. Code</th>
+                    <th class="px-4 py-3 text-left">Description</th>
+                    <th class="px-4 py-3 text-center">Units</th>
+                    <th class="px-4 py-3 text-left">Instructor</th>
+                    <th class="px-4 py-3 text-center rounded-r-xl">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200" id="subjectsTable">
+                  <tr>
+                    <td colspan="6" class="text-center py-8 text-gray-500">
+                      <div class="flex flex-col items-center justify-center">
+                        <div
+                          class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-3"
+                        ></div>
+                        <p class="font-medium">
+                          Loading available subjects for next semester...
+                        </p>
+                        <p class="text-xs text-gray-400 mt-1">
+                          Checking your progress and prerequisites
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot
+                  class="bg-gradient-to-r from-gray-50 to-white font-semibold border-t-2 border-primary"
+                >
+                  <tr>
+                    <td colspan="3" class="px-4 py-4 text-right text-gray-700">
+                      <i class="fas fa-calculator mr-2 text-primary"></i>
+                      Total Selected:
+                    </td>
+                    <td class="px-4 py-4 text-center">
+                      <span
+                        class="text-xl font-bold text-primary"
+                        id="totalUnits"
+                        >0</span
+                      >
+                      <span class="text-xs text-gray-600 block">units</span>
+                    </td>
+                    <td colspan="2" class="px-4 py-4"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="mt-6 flex justify-between">
+              <button
+                class="bg-gradient-to-r from-gray-600 to-gray-500 text-white px-6 py-3 rounded-xl hover:shadow-lg font-semibold flex items-center transition-all duration-300 hover:scale-105"
+                onclick="prevStep(1)"
+              >
+                <i class="fas fa-arrow-left mr-2"></i> Back
+              </button>
+              <button
+                class="bg-gradient-to-r from-primary to-primary/90 text-white px-6 py-3 rounded-xl hover:shadow-lg font-semibold flex items-center transition-all duration-300 hover:scale-105"
+                onclick="nextStep(3)"
+              >
+                Continue <i class="fas fa-arrow-right ml-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Payment Scheme Selection -->
+        <div class="step" id="step3">
+          <div
+            class="glass-effect shadow-2xl rounded-3xl p-6 mb-6 border border-white/30 animate-fade-in"
+          >
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                <i class="fas fa-credit-card text-primary mr-3"></i>
+                SELECT PAYMENT SCHEME
+              </h2>
+              <span
+                class="bg-primary/10 text-primary text-xs font-medium px-2.5 py-0.5 rounded-full"
+                >Step 3 of 4</span
+              >
+            </div>
+
+            <!-- ✅ DYNAMIC SCHEMES CONTAINER - Will be populated by JavaScript -->
+            <div
+              class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6"
+              id="schemes-container"
+            >
+              <!-- Loading state -->
+              <div class="col-span-3 text-center py-8">
+                <div class="flex flex-col items-center justify-center">
+                  <div
+                    class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-3"
+                  ></div>
+                  <p class="font-medium text-gray-700">
+                    Loading payment schemes...
+                  </p>
+                  <p class="text-xs text-gray-400 mt-1">
+                    Fetching your tuition options
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex justify-between">
+              <button
+                class="bg-gradient-to-r from-gray-600 to-gray-500 text-white px-6 py-3 rounded-xl hover:shadow-lg font-semibold flex items-center transition-all duration-300 hover:scale-105"
+                onclick="prevStep(2)"
+              >
+                <i class="fas fa-arrow-left mr-2"></i> Back
+              </button>
+              <button
+                class="bg-gradient-to-r from-primary to-primary/90 text-white px-6 py-3 rounded-xl hover:shadow-lg font-semibold flex items-center transition-all duration-300 hover:scale-105"
+                onclick="nextStep(4)"
+              >
+                Continue <i class="fas fa-arrow-right ml-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Review and Submit -->
+        <div class="step" id="step4">
+          <div
+            class="glass-effect shadow-2xl rounded-3xl p-6 mb-6 border border-white/30 animate-fade-in"
+          >
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                <i class="fas fa-check-circle text-primary mr-3"></i>
+                REVIEW AND SUBMIT
+              </h2>
+              <span
+                class="bg-primary/10 text-primary text-xs font-medium px-2.5 py-0.5 rounded-full"
+                >Step 4 of 4</span
+              >
+            </div>
+
+            <div class="mb-6">
+              <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                Selected Subjects
+              </h3>
+              <div class="glass-effect p-4 rounded-2xl border border-white/30">
+                <ul id="reviewSubjects" class="list-disc pl-5 space-y-2">
+                  <!-- Selected subjects will be listed here -->
+                </ul>
+                <div class="mt-4 font-semibold text-primary">
+                  Total Units: <span id="reviewTotalUnits">0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <h3 class="text-lg font-semibold text-gray-700 mb-2">
+                Selected Payment Scheme
+              </h3>
+              <div
+                class="glass-effect p-4 rounded-2xl border border-white/30"
+                id="reviewScheme"
+              >
+                <!-- Selected scheme will be displayed here -->
+              </div>
+            </div>
+
+
+            <div class="mt-6 flex justify-between">
+              <button
+                class="bg-gradient-to-r from-gray-600 to-gray-500 text-white px-6 py-3 rounded-xl hover:shadow-lg font-semibold flex items-center transition-all duration-300 hover:scale-105"
+                onclick="prevStep(3)"
+              >
+                <i class="fas fa-arrow-left mr-2"></i> Back
+              </button>
+              <button
+                id="submitBtn"
+                class="bg-gradient-to-r from-green-600 to-green-500 text-white px-6 py-3 rounded-xl hover:shadow-lg font-semibold flex items-center transition-all duration-300 hover:scale-105"
+                onclick="submitEnrollmentWithPayment()"
+              >
+                <i class="fas fa-check mr-2"></i> Submit & Proceed to Payment
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- External JavaScript Files -->
+    <script src="fetch.js"></script>
+    <script src="enrollmentdetails.js"></script>
+
+    <script>
+      function selectScheme(schemeNum) {
+        // Remove selected class from all scheme cards
+        document.querySelectorAll(".scheme-card").forEach((card) => {
+          card.classList.remove("selected");
+        });
+
+        // Add selected class to the clicked scheme card
+        const selectedCard =
+          document.querySelectorAll(".scheme-card")[schemeNum - 1];
+        if (selectedCard) {
+          selectedCard.classList.add("selected");
+
+          // Check the radio button and get scheme_id
+          const radioButton = selectedCard.querySelector('input[type="radio"]');
+          if (radioButton) {
+            radioButton.checked = true;
+
+            // ✅ Store the scheme_id for submission
+            window.selectedSchemeId = parseInt(radioButton.dataset.schemeId);
+            console.log("✅ Selected scheme_id:", window.selectedSchemeId);
+          }
+        }
+      }
+
+      function nextStep(step) {
+        // Validate current step before proceeding
+        if (step === 3) {
+          // Check if at least one subject is selected
+          const selectedSubjects = document.querySelectorAll(
+            ".subject-checkbox:checked:not(:disabled)"
+          );
+          if (selectedSubjects.length === 0) {
+            alert("Please select at least one subject to continue.");
+            return;
+          }
+        } else if (step === 4) {
+          // Check if a payment scheme is selected
+          const selectedScheme = document.querySelector(
+            'input[name="scheme"]:checked'
+          );
+          if (!selectedScheme) {
+            alert("Please select a payment scheme to continue.");
+            return;
+          }
+        }
+
+        // Hide all steps
+        document.querySelectorAll(".step").forEach((step) => {
+          step.classList.remove("active");
+        });
+
+        // Show the target step
+        document.getElementById(`step${step}`).classList.add("active");
+
+        // Update progress bar
+        const progressFill = document.querySelector(".progress-fill");
+        progressFill.style.width = `${step * 25}%`;
+
+        // Update progress indicators
+        document
+          .querySelectorAll(".text-center.flex-1 .rounded-full")
+          .forEach((indicator, index) => {
+            if (index < step) {
+              indicator.classList.remove("bg-gray-300", "text-gray-600");
+              indicator.classList.add("bg-primary", "text-white");
+            } else {
+              indicator.classList.remove("bg-primary", "text-white");
+              indicator.classList.add("bg-gray-300", "text-gray-600");
+            }
+          });
+
+        // If moving to step 4, update the review section
+        if (step === 4) {
+          updateReviewSection();
+        }
+      }
+
+      function prevStep(step) {
+        // Hide all steps
+        document.querySelectorAll(".step").forEach((step) => {
+          step.classList.remove("active");
+        });
+
+        // Show the target step
+        document.getElementById(`step${step}`).classList.add("active");
+
+        // Update progress bar
+        const progressFill = document.querySelector(".progress-fill");
+        progressFill.style.width = `${step * 25}%`;
+
+        // Update progress indicators
+        document
+          .querySelectorAll(".text-center.flex-1 .rounded-full")
+          .forEach((indicator, index) => {
+            if (index < step) {
+              indicator.classList.remove("bg-gray-300", "text-gray-600");
+              indicator.classList.add("bg-primary", "text-white");
+            } else {
+              indicator.classList.remove("bg-primary", "text-white");
+              indicator.classList.add("bg-gray-300", "text-gray-600");
+            }
+          });
+      }
+
+      function updateReviewSection() {
+        // Update subjects in review
+        const reviewSubjects = document.getElementById("reviewSubjects");
+        reviewSubjects.innerHTML = "";
+
+        let totalUnits = 0;
+
+        // Get selected subjects from checkboxes
+        document
+          .querySelectorAll(".subject-checkbox:checked:not(:disabled)")
+          .forEach((checkbox) => {
+            const row = checkbox.closest("tr");
+            const subjCode = row.cells[1].textContent; // Updated index
+            const description = row.cells[2].textContent; // Updated index
+            const units = parseFloat(checkbox.dataset.units) || 0;
+
+            const li = document.createElement("li");
+            li.textContent = `${subjCode} - ${description} (${units} units)`;
+            reviewSubjects.appendChild(li);
+
+            totalUnits += units;
+          });
+
+        // Show message if no subjects selected
+        if (totalUnits === 0) {
+          reviewSubjects.innerHTML =
+            '<li class="text-red-500">No subjects selected</li>';
+        }
+
+        document.getElementById("reviewTotalUnits").textContent = totalUnits;
+
+        // Update payment scheme in review
+        const selectedScheme = document.querySelector(
+          'input[name="scheme"]:checked'
+        );
+        const reviewScheme = document.getElementById("reviewScheme");
+
+        if (selectedScheme) {
+          const schemeId = selectedScheme.id;
+          const schemeLabel = document.querySelector(
+            `label[for="${schemeId}"]`
+          ).textContent;
+          reviewScheme.innerHTML = `<p class="font-semibold text-primary">${schemeLabel}</p>`;
+
+          // Add scheme details
+          if (schemeId === "scheme1") {
+            reviewScheme.innerHTML += `
+                        <div class="mt-2 grid grid-cols-2 gap-3">
+                            <div class="bg-gradient-to-br from-primary/10 to-primary/5 p-3 rounded-xl border border-primary/20">
+                                <p class="text-gray-600">Down Payment</p>
+                                <p class="font-bold text-primary">6,688</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-primary/10 to-primary/5 p-3 rounded-xl border border-primary/20">
+                                <p class="text-gray-600">Monthly (4x)</p>
+                                <p class="font-bold text-primary">5,005</p>
+                            </div>
+                        </div>
+                    `;
+          } else if (schemeId === "scheme2") {
+            reviewScheme.innerHTML += `
+                        <div class="mt-2 grid grid-cols-2 gap-3">
+                            <div class="bg-gradient-to-br from-primary/10 to-primary/5 p-3 rounded-xl border border-primary/20">
+                                <p class="text-gray-600">Down Payment</p>
+                                <p class="font-bold text-primary">4,008</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-primary/10 to-primary/5 p-3 rounded-xl border border-primary/20">
+                                <p class="text-gray-600">Monthly (4x)</p>
+                                <p class="font-bold text-primary">5,675</p>
+                            </div>
+                        </div>
+                    `;
+          } else if (schemeId === "scheme3") {
+            reviewScheme.innerHTML += `
+                        <div class="mt-2 grid grid-cols-2 gap-3">
+                            <div class="bg-gradient-to-br from-primary/10 to-primary/5 p-3 rounded-xl border border-primary/20">
+                                <p class="text-gray-600">Cash Discount</p>
+                                <p class="font-bold text-primary">728.70</p>
+                            </div>
+                            <div class="bg-gradient-to-br from-primary/10 to-primary/5 p-3 rounded-xl border border-primary/20">
+                                <p class="text-gray-600">Cash Payment</p>
+                                <p class="font-bold text-primary">25,979.30</p>
+                            </div>
+                        </div>
+                    `;
+          }
+        } else {
+          reviewScheme.innerHTML =
+            '<p class="text-red-500">No payment scheme selected</p>';
+        }
+      }
+    </script>
+  </body>
+</html>

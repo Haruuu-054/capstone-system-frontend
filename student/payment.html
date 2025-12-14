@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Portal - Payment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://js.paymongo.com/v1"></script>
+
+    <!-- Extend Tailwind with university colors -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#8f0000", // Maroon
+              secondary: "#FFD700", // Gold
+              grayuni: "#6B7280", // Neutral Gray
+              light: "#ffffff", // White
+            },
+            animation: {
+              "fade-in": "fadeIn 0.6s ease-out forwards",
+              "slide-up": "slideUp 0.8s ease-out forwards",
+              "pulse-soft": "pulseSoft 2s ease-in-out infinite",
+            },
+            keyframes: {
+              fadeIn: {
+                "0%": { opacity: "0", transform: "translateY(20px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              slideUp: {
+                "0%": { opacity: "0", transform: "translateY(40px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              pulseSoft: {
+                "0%, 100%": { transform: "scale(1)" },
+                "50%": { transform: "scale(1.05)" },
+              },
+            },
+            screens: {
+              xs: "475px",
+            },
+          },
+        },
+      };
+    </script>
+
+    <link href="./output.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Student Data Fetcher -->
+    <script src="fetch.js"></script>
+    <script src="payments.js"></script>
+
+    <style>
+      body {
+        background: #f8f9fa;
+        min-height: 100vh;
+      }
+
+      .sidebar-gradient {
+        background: linear-gradient(180deg, #8f0000 0%, #7a0000 100%);
+      }
+
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+      }
+
+      .progress-bar {
+        background: linear-gradient(90deg, #8f0000, #b30000);
+        transition: width 0.6s ease;
+      }
+
+      .mobile-menu {
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .mobile-menu.active {
+        transform: translateX(0);
+      }
+
+      @media (max-width: 767px) {
+        .mobile-menu {
+          width: 280px;
+          max-width: 85vw;
+          height: 100vh;
+          height: 100dvh;
+          overflow-y: auto;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .mobile-menu {
+          transform: translateX(0) !important;
+          position: relative;
+          overflow-y: hidden;
+        }
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 15;
+      }
+
+      .overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-weight: 600;
+        font-size: 0.875rem;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e5e7eb;
+      }
+
+      .stat-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+      }
+
+      .activity-item {
+        transition: all 0.3s ease;
+      }
+
+      .activity-item:hover {
+        background-color: #f9fafb;
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased">
+    <!-- Overlay for mobile menu -->
+    <div id="overlay" class="overlay md:hidden"></div>
+
+    <div class="flex min-h-screen">
+      <!-- Sidebar -->
+      <aside
+        class="mobile-menu fixed md:sticky top-0 left-0 h-screen sidebar-gradient text-white w-64 flex-shrink-0 shadow-2xl z-20 flex flex-col"
+      >
+        <!-- Logo/Brand Section -->
+        <div class="p-6 border-b border-white/20">
+          <button
+            id="closeMenu"
+            class="md:hidden absolute top-4 right-4 text-white/80 hover:text-white transition-colors"
+            aria-label="Close menu"
+          >
+            <i class="fas fa-times text-xl"></i>
+          </button>
+
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm"
+            >
+              <i class="fas fa-graduation-cap text-2xl"></i>
+            </div>
+            <div>
+              <h1 class="font-bold text-lg">Student Portal</h1>
+              <p class="text-xs text-white/70">GRADES</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Info in Sidebar -->
+        <div class="px-6 py-4 border-b border-white/20">
+          <p class="text-xs text-white/70 mb-1">Student ID</p>
+          <p class="font-bold text-sm student-id">Loading...</p>
+          <p class="text-xs text-white/70 mt-2">Name</p>
+          <p class="font-bold text-sm student-name">Loading...</p>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-6 space-y-2">
+          <a
+            href="./dashboard.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-home w-5"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a
+            href="./grades.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-chart-line w-5"></i>
+            <span>My Grades</span>
+          </a>
+
+          <a
+            href="./payment.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white/20 backdrop-blur-sm text-white font-semibold transition-all hover:bg-white/30"
+          >
+            <i class="fas fa-credit-card w-5"></i>
+            <span>Payments</span>
+          </a>
+
+          <a
+            href="./schedule.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-calendar w-5"></i>
+            <span>Schedule</span>
+          </a>
+
+          <a
+            href="./enrolment.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-file-alt w-5"></i>
+            <span>Enrollment</span>
+          </a>
+
+          <a
+            href="./profile.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-user w-5"></i>
+            <span>Profile</span>
+          </a>
+        </nav>
+
+        <!-- Logout Button -->
+        <div class="p-4 border-t border-white/20">
+          <a
+            href="/index.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-red-600/30 hover:text-white transition-all"
+          >
+            <i class="fas fa-sign-out-alt w-5"></i>
+            <span>Logout</span>
+          </a>
+        </div>
+
+        <div
+          class="p-4 text-xs text-white/50 text-center border-t border-white/20"
+        >
+          © 2024 University Portal
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 overflow-x-hidden">
+        <!-- Header -->
+        <header
+          class="bg-white shadow-sm sticky top-0 z-10 border-b border-gray-200"
+        >
+          <div class="px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-4">
+                <button
+                  id="mobileMenuButton"
+                  class="md:hidden text-gray-600 hover:text-gray-900"
+                  aria-label="Open menu"
+                >
+                  <i class="fas fa-bars text-2xl"></i>
+                </button>
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900">
+                    Payment Portal
+                  </h2>
+                  <p class="text-sm text-gray-600">
+                    Manage tuition and payments
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content Area -->
+<div class="p-4 sm:p-6 lg:p-8 space-y-6">
+  <!-- Balance Overview -->
+  <div class="stat-card card-hover">
+    <div class="flex items-center justify-between mb-4">
+      <div
+        class="stat-icon bg-gradient-to-br from-yellow-500 to-yellow-600 shadow-lg shadow-yellow-500/30"
+      >
+        <i class="fas fa-wallet"></i>
+      </div>
+    </div>
+
+    <p
+      class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2"
+    >
+      Current Balance
+    </p>
+    <p
+      class="text-4xl font-black text-gray-900 mb-3"
+      id="account_balance"
+    >
+      Loading...
+    </p>
+
+    <div class="mt-5">
+    </div>
+  </div>
+
+  <!-- Payment Form and Reminders -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Make a Payment -->
+    <div class="stat-card card-hover">
+      <div class="flex items-center gap-3 mb-6">
+        <div
+          class="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-red-700 flex items-center justify-center shadow-lg shadow-primary/20"
+        >
+          <i class="fas fa-credit-card text-white"></i>
+        </div>
+        <div>
+          <p class="font-bold text-gray-900 text-lg">Make a Payment</p>
+          <p class="text-xs text-gray-500">Quick & Secure</p>
+        </div>
+      </div>
+
+      <form id="paymentForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">
+            Payment Amount
+          </label>
+          <div class="relative group">
+            <span
+              class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 font-bold text-lg group-focus-within:text-primary transition-colors"
+              >₱</span
+            >
+            <input
+              type="number"
+              id="payment_amount"
+              name="amount"
+              placeholder="0.00"
+              min="0.01"
+              step="0.01"
+              class="w-full border-2 border-gray-200 rounded-xl pl-10 pr-4 py-3.5 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 hover:border-gray-300"
+              required
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="submitPaymentBtn"
+          class="w-full bg-gradient-to-r from-primary to-red-700 text-white font-bold py-3.5 px-4 rounded-xl hover:from-primary/90 hover:to-red-700/90 transition-all duration-300 shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 text-sm active:translate-y-0"
+        >
+          <i class="fas fa-paper-plane mr-2"></i>
+          Proceed to Payment
+        </button>
+      </form>
+    </div>
+
+    <!-- Payment Reminders -->
+    <div class="stat-card card-hover">
+      <div class="flex items-center gap-3 mb-6">
+        <div
+          class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/30"
+        >
+          <i class="fas fa-bell text-white"></i>
+        </div>
+        <div>
+          <p class="font-bold text-gray-900 text-lg">Payment Reminders</p>
+          <p class="text-xs text-gray-500">Stay on track with your payments</p>
+        </div>
+      </div>
+
+      <div id="tuitionNotifications" class="space-y-2">
+        <div class="flex items-center justify-center py-8">
+          <i class="fas fa-spinner fa-spin text-gray-400"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment History -->
+  <div
+    class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden"
+  >
+    <div class="bg-gradient-to-r from-gray-50 to-white px-6 py-5 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-md">
+            <i class="fas fa-history text-white text-sm"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-gray-900">
+              Payment History
+            </h3>
+            <p class="text-xs text-gray-500 mt-0.5">Track all your transactions</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="bg-gray-50/50 border-b border-gray-200">
+            <th class="py-4 px-6 text-left font-bold text-gray-700 text-xs uppercase tracking-wider">
+              Date
+            </th>
+            <th class="py-4 px-6 text-left font-bold text-gray-700 text-xs uppercase tracking-wider">
+              Method
+            </th>
+            <th class="py-4 px-6 text-left font-bold text-gray-700 text-xs uppercase tracking-wider">
+              Amount
+            </th>
+            <th class="py-4 px-6 text-left font-bold text-gray-700 text-xs uppercase tracking-wider">
+              Status
+            </th>
+          </tr>
+        </thead>
+        <tbody id="payment_history_tbody">
+          <!-- Payment history will be populated here by JavaScript -->
+          <tr>
+            <td colspan="4" class="py-16 px-6 text-center">
+              <div class="flex flex-col items-center justify-center">
+                <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
+                  <i class="fas fa-spinner fa-spin text-xl text-gray-400"></i>
+                </div>
+                <p class="text-gray-500 font-medium">Loading payment history...</p>
+                <p class="text-xs text-gray-400 mt-1">Please wait a moment</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+      </main>
+    </div>
+
+    <script>
+      // Mobile menu functionality
+      const mobileMenuButton = document.getElementById("mobileMenuButton");
+      const closeMenu = document.getElementById("closeMenu");
+      const mobileMenu = document.querySelector(".mobile-menu");
+      const overlay = document.getElementById("overlay");
+
+      function toggleMenu() {
+        mobileMenu.classList.toggle("active");
+        overlay.classList.toggle("active");
+
+        // Prevent body scroll when menu is open on mobile
+        if (window.innerWidth < 768) {
+          document.body.style.overflow = mobileMenu.classList.contains("active")
+            ? "hidden"
+            : "auto";
+        }
+      }
+
+      function closeMenuHandler() {
+        mobileMenu.classList.remove("active");
+        overlay.classList.remove("active");
+        document.body.style.overflow = "auto";
+      }
+
+      mobileMenuButton?.addEventListener("click", toggleMenu);
+      closeMenu?.addEventListener("click", closeMenuHandler);
+      overlay?.addEventListener("click", closeMenuHandler);
+
+      // Close menu when clicking on menu links
+      const menuLinks = document.querySelectorAll("nav a");
+      menuLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth < 768) {
+            closeMenuHandler();
+          }
+        });
+      });
+
+      // Handle window resize
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 768) {
+          document.body.style.overflow = "auto";
+          mobileMenu.classList.remove("active");
+          overlay.classList.remove("active");
+        }
+      });
+
+      // Add stagger animation to cards
+      const cards = document.querySelectorAll(".card-hover");
+      cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+      });
+
+      // Notification functionality
+      let notificationsData = [];
+      const SERVER_URL = "https://eucpaynroll-2.onrender.com";
+
+      async function loadNotifications() {
+        const student = window.getCurrentStudent
+          ? window.getCurrentStudent()
+          : null;
+
+        if (!student?.student_id) {
+          console.log("No student_id available yet");
+          return;
+        }
+
+        try {
+          const res = await fetch(
+            `${SERVER_URL}/api/student-notifications/${student.student_id}`
+          );
+          const data = await res.json();
+
+          if (data.success) {
+            notificationsData = data.notifications;
+            displayTuitionNotifications(data.notifications);
+          }
+        } catch (error) {
+          console.error("Error loading notifications:", error);
+        }
+      }
+
+      function displayTuitionNotifications(notifications) {
+        const container = document.getElementById('tuitionNotifications');
+        
+        const tuitionNotifs = notifications.filter(n => n.type === 'payment_reminder');
+        
+        if (tuitionNotifs.length === 0) {
+          container.innerHTML = `
+            <div class="flex items-start gap-3 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5">
+              <div class="w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i class="fas fa-check text-gray-400 text-xs"></i>
+              </div>
+              <div class="flex-1">
+                <p class="text-xs font-semibold text-gray-700">No reminders</p>
+                <p class="text-xs text-gray-500">All payments are up to date</p>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = tuitionNotifs.map(notif => {
+          const bgColor = notif.is_read ? 'bg-gray-50 border-gray-200' : 'bg-amber-50 border-amber-200';
+          const iconBg = notif.is_read ? 'bg-gray-100' : 'bg-amber-100';
+          const iconColor = notif.is_read ? 'text-gray-400' : 'text-amber-600';
+          const titleColor = notif.is_read ? 'text-gray-700' : 'text-amber-900';
+          const textColor = notif.is_read ? 'text-gray-500' : 'text-amber-700';
+          
+          return `
+            <div class="flex items-start gap-3 ${bgColor} border rounded-lg px-3 py-2.5">
+              <div class="w-5 h-5 rounded-full ${iconBg} flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i class="fas fa-bell ${iconColor} text-xs"></i>
+              </div>
+              <div class="flex-1">
+                <p class="text-xs font-semibold ${titleColor}">${notif.title}</p>
+                <p class="text-xs ${textColor}">${notif.message}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Load notifications when page loads
+      window.addEventListener('load', () => {
+        // Wait for fetch.js to load student data
+        setTimeout(() => {
+          loadNotifications();
+          // Refresh every 30 seconds
+          setInterval(loadNotifications, 30000);
+        }, 2000);
+      });
+    </script>
+  </body>
+</html>

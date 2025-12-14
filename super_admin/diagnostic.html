@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-8">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6">Dashboard Loading Test</h1>
+        
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">Step 1: Test Direct Access</h2>
+            <p class="mb-4">Click this link to see if dashboard.html loads directly:</p>
+            <a href="dashboard.html" target="_blank" class="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 inline-block">
+                Open dashboard.html
+            </a>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">Step 2: Test Fetch</h2>
+            <button onclick="testFetch()" class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+                Test Fetch dashboard.html
+            </button>
+            <div id="fetchResult" class="mt-4"></div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4">Step 3: Test Dynamic Loading</h2>
+            <button onclick="testDynamicLoad()" class="px-6 py-2 bg-purple-600 text-white rounded hover:bg-purple-700">
+                Load Dashboard Dynamically
+            </button>
+            <div id="dynamicContainer" class="mt-4 border-2 border-dashed border-gray-300 rounded p-4 min-h-32"></div>
+        </div>
+    </div>
+
+    <script>
+        async function testFetch() {
+            const resultDiv = document.getElementById('fetchResult');
+            resultDiv.innerHTML = '<p class="text-gray-600">Testing fetch...</p>';
+            
+            try {
+                console.log('🔍 Fetching dashboard.html...');
+                const response = await fetch('dashboard.html');
+                
+                console.log('Response:', response);
+                console.log('Status:', response.status);
+                console.log('OK:', response.ok);
+                console.log('Headers:', [...response.headers.entries()]);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const text = await response.text();
+                console.log('Content length:', text.length);
+                console.log('First 500 chars:', text.substring(0, 500));
+                
+                resultDiv.innerHTML = `
+                    <div class="bg-green-50 border border-green-200 rounded p-4">
+                        <p class="font-bold text-green-800 mb-2">✅ Fetch Successful!</p>
+                        <p class="text-sm text-green-700">Status: ${response.status}</p>
+                        <p class="text-sm text-green-700">Content Length: ${text.length} bytes</p>
+                        <p class="text-sm text-green-700 mt-2">Content Preview:</p>
+                        <pre class="text-xs bg-white p-2 rounded mt-1 overflow-auto max-h-32">${text.substring(0, 500)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('❌ Fetch failed:', error);
+                resultDiv.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 rounded p-4">
+                        <p class="font-bold text-red-800 mb-2">❌ Fetch Failed!</p>
+                        <p class="text-sm text-red-700">Error: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testDynamicLoad() {
+            const container = document.getElementById('dynamicContainer');
+            
+            try {
+                console.log('🔄 Loading dashboard dynamically...');
+                container.innerHTML = '<p class="text-gray-600">Loading...</p>';
+                
+                const response = await fetch('dashboard.html');
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                const content = await response.text();
+                console.log('✅ Content received, setting innerHTML...');
+                
+                container.innerHTML = content;
+                console.log('✅ innerHTML set!');
+                console.log('Container children:', container.children.length);
+                console.log('Container HTML length:', container.innerHTML.length);
+                
+                // Execute any scripts
+                const scripts = container.querySelectorAll('script');
+                console.log(`Found ${scripts.length} scripts`);
+                
+                for (const script of scripts) {
+                    const newScript = document.createElement('script');
+                    if (script.src) {
+                        newScript.src = script.src;
+                        document.body.appendChild(newScript);
+                    } else {
+                        newScript.textContent = script.textContent;
+                        document.body.appendChild(newScript);
+                    }
+                    script.remove();
+                }
+                
+                console.log('✅ Dashboard loaded successfully!');
+                
+            } catch (error) {
+                console.error('❌ Dynamic load failed:', error);
+                container.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 rounded p-4">
+                        <p class="font-bold text-red-800">❌ Failed to load dashboard</p>
+                        <p class="text-sm text-red-700">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!-- Enrollment Management Screen -->
+<div id="enrolmentScreen" class="content-screen p-4 sm:p-8 bg-gray-50">
+  <!-- Page Header -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div
+          class="w-14 h-14 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-xl flex items-center justify-center"
+        >
+          <i class="fas fa-user-graduate text-white text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800">
+            Enrollment Management
+          </h1>
+          <p class="text-sm text-gray-600">
+            Configure enrollment periods and manage semester durations
+          </p>
+        </div>
+      </div>
+      <button
+        id="viewEnrollmentsBtn"
+        class="relative bg-gradient-to-r from-[#8f0000] to-[#6b0000] text-white px-6 py-3 rounded-lg hover:shadow-lg transition-all font-semibold flex items-center gap-2"
+      >
+        <i class="fas fa-users"></i>
+        <span>View Enrollments</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Semester Management Section -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <div
+          class="w-10 h-10 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-lg flex items-center justify-center"
+        >
+          <i class="fas fa-graduation-cap text-white"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-gray-800">Semester Management</h2>
+          <p class="text-sm text-gray-600">
+            Create and manage academic semesters
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Semesters Table -->
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr class="text-left text-sm font-semibold text-gray-700">
+            <th class="px-6 py-4">Semester Name</th>
+            <th class="px-6 py-4">School Year</th>
+            <th class="px-6 py-4">Start Date</th>
+            <th class="px-6 py-4">End Date</th>
+            <th class="px-6 py-4 text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="semesterTableBody" class="divide-y divide-gray-200"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Enrollment Period Configuration -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <div class="flex items-center gap-3 mb-6">
+      <div
+        class="w-10 h-10 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-lg flex items-center justify-center"
+      >
+        <i class="fas fa-cog text-white"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-gray-800">
+          Enrollment Period Settings
+        </h2>
+        <p class="text-sm text-gray-600">
+          Configure enrollment dates by semester
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Configuration Form -->
+      <div class="lg:col-span-2 space-y-5">
+        <!-- Semester Selection -->
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-3">
+            <i class="fas fa-calendar-week text-[#8f0000] mr-2"></i>Select
+            Semester
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              class="semester-option group px-6 py-4 border-2 border-gray-300 rounded-xl hover:border-[#8f0000] hover:bg-red-50 transition-all"
+              data-semester-id="4"
+              data-semester-name="1st Semester"
+            >
+              <div class="text-center">
+                <i
+                  class="fas fa-book text-2xl text-gray-400 group-hover:text-[#8f0000] mb-2 transition-colors"
+                ></i>
+                <div class="font-bold text-gray-800">1st Semester</div>
+              </div>
+            </button>
+            <button
+              type="button"
+              class="semester-option group px-6 py-4 border-2 border-gray-300 rounded-xl hover:border-[#8f0000] hover:bg-red-50 transition-all"
+              data-semester-id="5"
+              data-semester-name="2nd Semester"
+            >
+              <div class="text-center">
+                <i
+                  class="fas fa-book-open text-2xl text-gray-400 group-hover:text-[#8f0000] mb-2 transition-colors"
+                ></i>
+                <div class="font-bold text-gray-800">2nd Semester</div>
+              </div>
+            </button>
+          </div>
+          <input
+            type="hidden"
+            id="semesterSelect"
+            name="semester_id"
+            value=""
+          />
+        </div>
+
+        <!-- Date Range -->
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-3">
+            <i class="fas fa-calendar-range text-[#8f0000] mr-2"></i>Enrollment
+            Period
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                for="enrollStart"
+                class="block text-xs font-medium text-gray-600 mb-2"
+                >Start Date</label
+              >
+              <input
+                type="date"
+                id="enrollStart"
+                name="enrollment_start_date"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8f0000] focus:border-[#8f0000] transition-all"
+              />
+            </div>
+            <div>
+              <label
+                for="enrollEnd"
+                class="block text-xs font-medium text-gray-600 mb-2"
+                >End Date</label
+              >
+              <input
+                type="date"
+                id="enrollEnd"
+                name="enrollment_end_date"
+                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8f0000] focus:border-[#8f0000] transition-all"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-3 pt-2">
+          <button
+            id="saveEnrollmentPeriod"
+            class="flex-1 bg-gradient-to-r from-[#8f0000] to-[#6b0000] text-white px-6 py-3 rounded-lg hover:shadow-lg transition-all font-semibold"
+          >
+            <i class="fas fa-save mr-2"></i>Save Enrollment Period
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Card -->
+      <div
+        class="bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-xl p-6 text-white h-fit"
+      >
+        <div class="flex items-center gap-3 mb-6">
+          <div
+            class="w-10 h-10 bg-white bg-opacity-20 rounded-lg flex items-center justify-center"
+          >
+            <i class="fas fa-info-circle text-white"></i>
+          </div>
+          <h3 class="font-bold text-lg">Current Status</h3>
+        </div>
+
+        <div class="space-y-5">
+          <div>
+            <p
+              class="text-xs text-white opacity-70 uppercase tracking-wider mb-2"
+            >
+              Active Semester
+            </p>
+            <p id="semesterName" class="text-lg font-bold">Not Set</p>
+          </div>
+
+          <div class="border-t border-white border-opacity-20 pt-5">
+            <p
+              class="text-xs text-white opacity-70 uppercase tracking-wider mb-2"
+            >
+              Enrollment Window
+            </p>
+            <p id="semesterDates" class="text-sm font-medium">
+              No active period
+            </p>
+          </div>
+
+          <div class="border-t border-white border-opacity-20 pt-5">
+            <div class="flex items-center justify-between">
+              <span
+                class="text-xs text-white opacity-70 uppercase tracking-wider"
+                >Status</span
+              >
+              <span
+                id="status"
+                class="px-3 py-1.5 bg-white bg-opacity-20 rounded-full text-xs font-bold"
+              >
+                Inactive
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Enrollees List Screen -->
+<div
+  id="enrolleesListScreen"
+  class="content-screen p-4 sm:p-8 bg-gray-50 hidden"
+>
+  <!-- Page Header -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button
+          id="backToEnrollmentBtn"
+          class="w-10 h-10 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-all"
+        >
+          <i class="fas fa-arrow-left text-gray-600"></i>
+        </button>
+        <div
+          class="w-14 h-14 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-xl flex items-center justify-center"
+        >
+          <i class="fas fa-users text-white text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800">Enrolled Students</h1>
+          <p class="text-sm text-gray-600">
+            View and manage student enrollments
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <!-- Total Enrolled Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-600 mb-1">Total Enrolled</p>
+          <p id="totalEnrolled" class="text-3xl font-bold text-gray-800">0</p>
+        </div>
+        <div
+          class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center"
+        >
+          <i class="fas fa-check-circle text-green-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Enrollments Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-600 mb-1">
+            Pending Enrollments
+          </p>
+          <p id="pendingEnrollments" class="text-3xl font-bold text-gray-800">
+            0
+          </p>
+        </div>
+        <div
+          class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center"
+        >
+          <i class="fas fa-clock text-amber-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <div class="flex flex-col md:flex-row gap-4">
+      <div class="flex-1">
+        <label
+          for="searchInput"
+          class="block text-sm font-medium text-gray-700 mb-2"
+        >
+          <i class="fas fa-search text-gray-400 mr-2"></i>Search Students
+        </label>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search by ID, name, or program..."
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8f0000] focus:border-[#8f0000]"
+        />
+      </div>
+      <div class="w-full md:w-80">
+        <label
+          for="programFilter"
+          class="block text-sm font-medium text-gray-700 mb-2"
+        >
+          <i class="fas fa-filter text-gray-400 mr-2"></i>Filter by Program
+        </label>
+        <div class="select-wrapper">
+          <select id="programFilter" class="custom-select">
+            <option value="">All Programs</option>
+            <option value="Bachelor of Science in Computer Science">BS Computer Science</option>
+            <option value="Bachelor of Science in Nursing">BS Nursing</option>
+            <option value="Bachelor of Secondary Education, Major in English">BSEd Major in English</option>
+            <option value="Bachelor of Secondary Education, Major in Science">BSEd Major in Science</option>
+            <option value="Bachelor of Secondary Education, Major in Mathematics">BSEd Major in Mathematics</option>
+            <option value="Bachelor of Secondary Education, Major in Filipino">BSEd Major in Filipino</option>
+            <option value="Bachelor of Elementary Education">Bachelor of Elementary Education</option>
+            <option value="Associate in Computer Science">Associate in Computer Science</option>
+            <option value="Bachelor of Science in Hospitality Management">BS Hospitality Management</option>
+            <option value="Bachelor of Science in Tourism Management">BS Tourism Management</option>
+            <option value="Bachelor of Science in Accountancy">BS Accountancy</option>
+            <option value="Bachelor of Science in Computer Engineering">BS Computer Engineering</option>
+            <option value="Bachelor of Science in Business Administration, Major in Human Resource Development Management">BSBA Major in HRDM</option>
+            <option value="Bachelor of Science in Business Administration, Major in Financial Management">BSBA Major in Financial Management</option>
+            <option value="Bachelor of Science in Business Administration, Major in Marketing Management">BSBA Major in Marketing Management</option>
+            <option value="Bachelor of Arts in Psychology">BA Psychology</option>
+            <option value="Bachelor of Secondary Education Major in Social Studies">BSEd Major in Social Studies</option>
+          </select>
+          <div class="select-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Students Table -->
+  <div
+    class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
+  >
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-gray-800">Student List</h2>
+        <div class="text-sm text-gray-600">
+          Showing <span id="showingCount">0</span> of
+          <span id="totalCount">0</span> students
+        </div>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr class="text-left text-sm font-semibold text-gray-700">
+            <th class="px-6 py-4">Student ID</th>
+            <th class="px-6 py-4">Full Name</th>
+            <th class="px-6 py-4">Program</th>
+            <th class="px-6 py-4">Tuition Scheme</th>
+            <th class="px-6 py-4">Status</th>
+            <th class="px-6 py-4">Enrollment Date</th>
+          </tr>
+        </thead>
+        <tbody id="studentTable" class="divide-y divide-gray-200">
+          <!-- Table rows will be populated here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Custom Select Dropdown Styling */
+  .select-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .custom-select {
+    width: 100%;
+    padding: 12px 56px 12px 16px;
+    border: 2px solid #d1d5db;
+    border-radius: 12px;
+    background-color: white;
+    color: #374151;
+    font-weight: 500;
+    font-size: 14px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+
+  .custom-select:hover {
+    border-color: #8f0000;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+
+  .custom-select:focus {
+    outline: none;
+    border-color: #8f0000;
+    box-shadow: 0 0 0 3px rgba(143, 0, 0, 0.1), 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+
+  .select-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #8f0000 0%, #6b0000 100%);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .select-icon svg {
+    color: white;
+  }
+
+  /* Option styling for better visual feedback */
+  .custom-select option {
+    padding: 10px;
+    background-color: white;
+    color: #374151;
+  }
+
+  .custom-select option:checked {
+    background-color: #8f0000;
+    color: white;
+  }
+</style>
+
+<script>
+  // Global variable to store all students
+  let allStudents = [];
+
+  // Load enrollment data
+  async function loadEnrollmentData() {
+    try {
+      // Fetch enrolled count
+      const enrolledRes = await fetch("https://eucpaynroll-2.onrender.com/enrolled");
+      const enrolledData = await enrolledRes.json();
+
+      // Fetch pending count
+      const pendingRes = await fetch("https://eucpaynroll-2.onrender.com/pending");
+      const pendingData = await pendingRes.json();
+
+      const enrolledEl = document.getElementById("totalEnrolled");
+      const pendingEl = document.getElementById("pendingEnrollments");
+
+      if (enrolledEl) {
+        enrolledEl.textContent = enrolledData.count ?? "0";
+      }
+
+      if (pendingEl) {
+        pendingEl.textContent = pendingData.count ?? "0";
+      }
+
+      // Fetch students list
+      const statusRes = await fetch("https://eucpaynroll-2.onrender.com/enrollment-status");
+      const statusData = await statusRes.json();
+      allStudents = statusData.data || [];
+
+      // Setup filters
+      setupFilters();
+
+      // Render table
+      if (allStudents.length === 0) {
+        showEmptyState();
+      } else {
+        renderTable(allStudents);
+      }
+    } catch (error) {
+      console.error("Error loading enrollment data:", error);
+      showError(
+        "Failed to load enrollment data. Please check your connection and try again."
+      );
+    }
+  }
+
+  // Render table
+  function renderTable(students) {
+    const tbody = document.getElementById("studentTable");
+    if (!tbody) {
+      console.error("Table body element not found");
+      return;
+    }
+
+    tbody.innerHTML = "";
+
+    students.forEach((student) => {
+      const row = document.createElement("tr");
+      row.className = "hover:bg-gray-50";
+
+      const studentId = student.student_id || "N/A";
+      const fullName = student.full_name || "N/A";
+      const program = student.enrolled_program || "N/A";
+      const tuitionScheme = student.tuition_scheme_name || "N/A";
+      const status = student.enrollment_status || "Unknown";
+      const enrollmentDate = student.date_of_enrollment
+        ? new Date(student.date_of_enrollment).toLocaleDateString()
+        : "N/A";
+
+      const statusClass =
+        status === "Pending"
+          ? "bg-amber-100 text-amber-800"
+          : "bg-green-100 text-green-800";
+
+      row.innerHTML = `
+      <td class="px-6 py-4 text-sm font-medium text-gray-900">${studentId}</td>
+      <td class="px-6 py-4 text-sm font-medium text-gray-900">${fullName}</td>
+      <td class="px-6 py-4 text-sm text-gray-600">${program}</td>
+      <td class="px-6 py-4 text-sm text-gray-600">${tuitionScheme}</td>
+      <td class="px-6 py-4">
+        <span class="px-3 py-1 text-xs rounded-full ${statusClass}">
+          ${status}
+        </span>
+      </td>
+      <td class="px-6 py-4 text-sm text-gray-600">${enrollmentDate}</td>
+    `;
+
+      tbody.appendChild(row);
+    });
+
+    updateCounts(students.length);
+  }
+
+  // Update count displays
+  function updateCounts(count) {
+    const showingCount = document.getElementById("showingCount");
+    const totalCount = document.getElementById("totalCount");
+
+    if (showingCount) showingCount.textContent = count;
+    if (totalCount) totalCount.textContent = allStudents.length;
+  }
+
+  // Show error message
+  function showError(message) {
+    const tbody = document.getElementById("studentTable");
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+    <tr>
+      <td colspan="6" class="px-6 py-12 text-center">
+        <div class="text-red-600 font-semibold mb-2">
+          <i class="fas fa-exclamation-circle mr-2"></i>Error
+        </div>
+        <div class="text-gray-600">${message}</div>
+        <button onclick="loadEnrollmentData()" class="mt-4 px-4 py-2 bg-[#8f0000] text-white rounded hover:bg-[#6d0000]">
+          Retry
+        </button>
+      </td>
+    </tr>
+  `;
+    updateCounts(0);
+  }
+
+  // Show empty state
+  function showEmptyState() {
+    const tbody = document.getElementById("studentTable");
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+    <tr>
+      <td colspan="6" class="px-6 py-12 text-center">
+        <div class="text-gray-400 text-5xl mb-4">
+          <i class="fas fa-inbox"></i>
+        </div>
+        <div class="text-gray-600 font-semibold">No students enrolled yet</div>
+        <div class="text-gray-500 text-sm mt-2">Student enrollment data will appear here</div>
+      </td>
+    </tr>
+  `;
+    updateCounts(0);
+  }
+
+  // Setup filters
+  function setupFilters() {
+    const searchInput = document.getElementById("searchInput");
+    const programFilter = document.getElementById("programFilter");
+
+    if (searchInput) {
+      searchInput.addEventListener("input", filterStudents);
+    }
+
+    if (programFilter) {
+      programFilter.addEventListener("change", filterStudents);
+    }
+  }
+
+  // Filter students
+  function filterStudents() {
+    const searchInput = document.getElementById("searchInput");
+    const programFilter = document.getElementById("programFilter");
+
+    const searchTerm = searchInput ? searchInput.value.toLowerCase() : "";
+    const programValue = programFilter ? programFilter.value : "";
+
+    const filtered = allStudents.filter((student) => {
+      const matchesSearch =
+        !searchTerm ||
+        (student.student_id &&
+          student.student_id.toLowerCase().includes(searchTerm)) ||
+        (student.full_name &&
+          student.full_name.toLowerCase().includes(searchTerm)) ||
+        (student.enrolled_program &&
+          student.enrolled_program.toLowerCase().includes(searchTerm));
+
+      // Exact match for program filter
+      const matchesProgram =
+        !programValue ||
+        (student.enrolled_program && student.enrolled_program === programValue);
+
+      return matchesSearch && matchesProgram;
+    });
+
+    renderTable(filtered);
+  }
+
+  // Make functions available globally
+  window.loadEnrollmentData = loadEnrollmentData;
+</script>

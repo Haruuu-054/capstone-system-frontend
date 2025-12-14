@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PayNRoll Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <script src="/super_admin/fetchadmin.js" defer></script>
+    <script src="users.js" defer></script>
+    <script src="main.js" defer></script>
+    <script src="enrolledstudents.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      :root {
+        --color-primary-50: #eff6ff;
+        --color-primary-500: #3b82f6;
+        --color-primary-600: #2563eb;
+        --color-primary-700: #1d4ed8;
+        --color-maroon: #8f0000;
+        --color-maroon-dark: #6b0000;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      }
+      .sidebar-gradient {
+        background: linear-gradient(180deg, #8f0000 0%, #6b0000 100%);
+      }
+      .sidebar-item {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .sidebar-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(2px);
+        color: white;
+      }
+      .active-item {
+        background: rgba(255, 255, 255, 0.2);
+        border-left: 4px solid white;
+        color: white;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+      .sidebar-item i {
+        color: inherit;
+      }
+      .content-screen {
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: fadeInUp 0.6s ease-out;
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .hidden {
+        display: none !important;
+      }
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .stat-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+      }
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.6s;
+      }
+      .stat-card:hover::before {
+        left: 100%;
+      }
+      .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+      .progress-bar {
+        background: linear-gradient(90deg, #e5e7eb, #f3f4f6);
+        position: relative;
+        overflow: hidden;
+      }
+      .progress-fill {
+        background: linear-gradient(
+          90deg,
+          currentColor,
+          rgba(255, 255, 255, 0.2)
+        );
+        position: relative;
+        overflow: hidden;
+      }
+      .progress-fill::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.5),
+          transparent
+        );
+        animation: shimmer 2s infinite;
+      }
+      @keyframes shimmer {
+        0% {
+          left: -100%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+      .transaction-item {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid transparent;
+      }
+      .transaction-item:hover {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        transform: translateX(4px);
+        border-color: rgba(59, 130, 246, 0.2);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+      .input-glow:focus {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+      }
+      .placeholder-screen {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(248, 250, 252, 0.8) 100%
+        );
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      .floating-element {
+        animation: float 6s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      .header-gradient {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.95) 0%,
+          rgba(248, 250, 252, 0.9) 100%
+        );
+        backdrop-filter: blur(10px);
+      }
+      .sidebar-divider {
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50">
+    <div class="flex h-screen">
+      <!-- Sidebar -->
+      <aside
+        class="fixed left-0 top-0 h-screen w-64 sidebar-gradient shadow-2xl z-10 flex flex-col"
+      >
+        <!-- Logo -->
+        <div class="flex items-center px-6 py-4 border-b sidebar-divider">
+          <div class="flex items-center">
+            <div
+              class="w-12 h-12 bg-white text-red-800 rounded-xl flex items-center justify-center mr-3 shadow-lg"
+            >
+              <img src="/src/images/school_logo.png" class="rounded-[60%]" />
+            </div>
+            <span class="text-xl font-bold text-white">MSEUF-CI</span>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-hidden px-4 py-3">
+          <a
+            href="#"
+            class="sidebar-item active-item flex items-center px-3 py-3 rounded-xl mb-1"
+            data-target="dashboardScreen"
+          >
+            <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>
+            <span class="font-medium">Dashboard</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 ml-auto"></i>
+          </a>
+          <a
+            href="#"
+            class="sidebar-item flex items-center px-3 py-3 rounded-xl mb-1"
+            data-target="admissionScreen"
+          >
+            <i data-lucide="user-plus" class="w-5 h-5 mr-3"></i>
+            <span class="font-medium">Admission</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 ml-auto"></i>
+          </a>
+
+          <a
+            href="#"
+            class="sidebar-item flex items-center px-3 py-3 rounded-xl mb-1"
+            data-target="paymentsScreen"
+          >
+            <i data-lucide="credit-card" class="w-5 h-5 mr-3"></i>
+            <span class="font-medium">Payments</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 ml-auto"></i>
+          </a>
+          <a
+            href="#"
+            class="sidebar-item flex items-center px-3 py-3 rounded-xl mb-1"
+            data-target="studentManagementScreen"
+          >
+            <i data-lucide="users" class="w-5 h-5 mr-3"></i>
+            <span class="font-medium">Students</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 ml-auto"></i>
+          </a>
+          <a
+            href="#"
+            class="sidebar-item flex items-center px-3 py-3 rounded-xl mb-1"
+            data-target="enrolmentScreen"
+          >
+            <i data-lucide="book-open" class="w-5 h-5 mr-3"></i>
+            <span class="font-medium">Enrolment</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 ml-auto"></i>
+          </a>
+          <a
+            href="#"
+            class="sidebar-item flex items-center px-3 py-3 rounded-xl mb-1"
+            data-target="usersScreen"
+          >
+            <i data-lucide="users" class="w-5 h-5 mr-3"></i>
+            <span class="font-medium">Users</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 ml-auto"></i>
+          </a>
+          <a
+            href="#"
+            class="sidebar-item flex items-center px-3 py-3 rounded-xl mb-1"
+            data-target="settings"
+          >
+            <i data-lucide="settings-2" class="w-5 h-5 mr-3"></i>
+            <span class="font-medium">Settings</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 ml-auto"></i>
+          </a>
+        </nav>
+
+        <!-- Logout Button -->
+        <div class="p-4 border-t sidebar-divider">
+          <button
+            id="logoutButton"
+            class="flex items-center w-full px-4 py-3 text-white bg-white/10 hover:bg-white/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-red-900 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 backdrop-blur-sm"
+          >
+            <i data-lucide="log-out" class="w-5 h-5 mr-3"></i>
+            <span class="font-medium">Log Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <div class="ml-64 h-screen overflow-y-auto w-[calc(100%-16rem)]">
+        <!-- Header -->
+        <header class="header-gradient shadow-lg border-b border-gray-200">
+          <div class="flex items-center justify-between px-8 py-5">
+            <div class="flex items-center gap-3">
+              <div>
+                <h1
+                  class="text-3xl font-bold bg-gradient-to-r from-red-800 to-red-600 bg-clip-text text-transparent"
+                >
+                  Admin Interface
+                </h1>
+                <p class="text-sm text-gray-600 mt-1">
+                  Welcome back to PayNRoll Dashboard
+                </p>
+              </div>
+            </div>
+            
+          </div>
+        </header>
+
+        <!-- Content Screens -->
+        <div class="flex-1" id="content-container">
+          <!-- Content will be loaded here dynamically -->
+        </div>
+      </div>
+    </div>
+    <script src="users.js" defer></script>
+    <!-- Main JavaScript -->
+    <script src="main.js"></script>
+    <script src="enrollment.js" defer></script>
+    <script src="payments.js"></script>
+  </body>
+</html>

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Registration Form</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+      @media print {
+        body {
+          margin: 0;
+          padding: 20px;
+        }
+        .no-print {
+          display: none;
+        }
+        .page-break {
+          page-break-after: always;
+        }
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Courier New", monospace;
+        background: #f5f5f5;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        padding: 40px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .header {
+        text-align: center;
+        border: 3px solid #000;
+        padding: 15px;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        font-size: 18px;
+        margin-bottom: 5px;
+      }
+
+      .header h2 {
+        font-size: 16px;
+        margin-bottom: 5px;
+      }
+
+      .header p {
+        font-size: 12px;
+        margin: 3px 0;
+      }
+
+      .form-number {
+        text-align: right;
+        font-size: 12px;
+        margin-bottom: 10px;
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      .info-row {
+        display: contents;
+      }
+
+      .info-label {
+        font-size: 11px;
+        padding: 5px;
+      }
+
+      .info-value {
+        border-bottom: 1px solid #000;
+        padding: 5px;
+        font-size: 11px;
+        min-height: 25px;
+      }
+
+      .section-title {
+        color: black;
+        padding: 5px 10px;
+        margin: 20px 0 10px 0;
+        font-size: 12px;
+        font-weight: bold;
+        text-align: center;
+      }
+
+      .subject-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10px;
+        margin-top: 10px;
+      }
+
+      .subject-table th,
+      .subject-table td {
+        border: 1px solid #000;
+        padding: 6px 4px;
+        text-align: center;
+      }
+
+      .subject-table th {
+        background: #f0f0f0;
+        font-weight: bold;
+      }
+
+      .subject-table td.left {
+        text-align: left;
+      }
+
+      .subject-table tr.total {
+        font-weight: bold;
+        background: #f5f5f5;
+      }
+
+      .fee-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px 0;
+        font-size: 10px;
+      }
+
+      .fee-table th,
+      .fee-table td {
+        border: 1px solid #000;
+        padding: 8px 5px;
+        text-align: left;
+      }
+
+      .fee-table th {
+        background: #f0f0f0;
+        font-weight: bold;
+      }
+
+      .fee-table td.amount {
+        text-align: right;
+      }
+
+      .fee-table tr.total {
+        font-weight: bold;
+        background: #f5f5f5;
+      }
+
+      .assessment-section {
+        margin: 20px 0;
+        border: 2px solid #000;
+        padding: 15px;
+      }
+
+      .assessment-title {
+        font-size: 12px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 15px;
+      }
+
+      .assessment-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        font-size: 11px;
+      }
+
+      .assessment-total {
+        border-top: 2px solid #000;
+        margin-top: 10px;
+        padding-top: 10px;
+        font-weight: bold;
+      }
+
+      .signature-section {
+        margin-top: 30px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+      }
+
+      .signature-box {
+        text-align: center;
+      }
+
+      .signature-line {
+        border-top: 1px solid #000;
+        margin: 40px 0 5px 0;
+        padding-top: 5px;
+        font-size: 10px;
+      }
+
+      .signature-title {
+        font-size: 9px;
+        text-transform: uppercase;
+      }
+
+      .disclaimer {
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px solid #000;
+        font-size: 9px;
+        line-height: 1.6;
+      }
+
+      .button-container {
+        text-align: center;
+        margin-bottom: 25px;
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .load-button,
+      .print-button,
+      .download-button {
+        background-color: #8f0000;
+        color: white;
+        border: none;
+        padding: 12px 32px;
+        font-size: 15px;
+        cursor: pointer;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(143, 0, 0, 0.3);
+      }
+
+      .load-button:hover,
+      .print-button:hover,
+      .download-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(143, 0, 0, 0.4);
+      }
+
+      .load-button:active,
+      .print-button:active,
+      .download-button:active {
+        transform: translateY(0);
+      }
+
+      .load-button:disabled,
+      .print-button:disabled,
+      .download-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .input-section {
+        background: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        max-width: 900px;
+        margin: 0 auto 20px auto;
+      }
+
+      .input-section input {
+        padding: 10px;
+        font-size: 14px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        width: 300px;
+        margin-right: 10px;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 20px;
+        font-size: 14px;
+        color: #666;
+      }
+
+      .error {
+        background: #ffebee;
+        color: #c62828;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 20px auto;
+        max-width: 900px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="input-section no-print">
+      <div style="text-align: center">
+        <input
+          type="text"
+          id="studentIdInput"
+          placeholder="Enter Student ID (e.g., A22-0046)"
+          value=""
+        />
+        <button class="load-button" onclick="loadEnrollmentData()">
+          Load Data
+        </button>
+      </div>
+    </div>
+
+    <div id="loadingMessage" class="loading" style="display: none">
+      Loading enrollment data...
+    </div>
+    <div id="errorMessage" class="error" style="display: none"></div>
+
+    <div class="button-container no-print">
+      <button class="print-button" onclick="window.print()">
+        🖨️ Print Form
+      </button>
+      <button class="download-button" onclick="downloadFormAsPDF()">📥 Export PDF</button>
+    </div>
+
+    <div class="container" id="formContainer">
+      <div class="header">
+        <h1>Manuel S. Enverga University Foundation Candelaria, Inc.</h1>
+        <h2>Candelaria, Quezon</h2>
+        <p>OFFICE OF THE REGISTRAR</p>
+        <p>OFFICIAL REGISTRATION FORM</p>
+      </div>
+
+      <div class="form-number">NO: <span id="formNumber">____</span></div>
+
+      <div class="info-grid">
+        <div class="info-row">
+          <div class="info-label">Name:</div>
+          <div class="info-value" id="studentName">_____________</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Student ID:</div>
+          <div class="info-value" id="studentId">_____________</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Course:</div>
+          <div class="info-value" id="course">_____________</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Year Level:</div>
+          <div class="info-value" id="yearLevel">_____________</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Semester:</div>
+          <div class="info-value" id="semester">_____________</div>
+        </div>
+        <div class="info-row">
+          <div class="info-label">Date:</div>
+          <div class="info-value" id="date">_____________</div>
+        </div>
+      </div>
+
+      <div class="subjects-section">
+        <div class="section-title">SUBJECT LOADS</div>
+        <table class="subject-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Code</th>
+              <th>Units</th>
+              <th>Room</th>
+              <th>Instructor</th>
+            </tr>
+          </thead>
+          <tbody id="subjectTableBody">
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 20px">
+                No subjects loaded
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="total">
+              <td colspan="2" style="text-align: right">TOTAL UNITS:</td>
+              <td id="totalUnits">0</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="section-title">MISCELLANEOUS FEES</div>
+      <table class="fee-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th style="text-align: right">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>AUDIO VISUAL FEE</td>
+            <td class="amount">334.00</td>
+          </tr>
+          <tr>
+            <td>LIBRARY FEE</td>
+            <td class="amount">200.00</td>
+          </tr>
+          <tr>
+            <td>DEVELOPMENTAL FEE</td>
+            <td class="amount">663.00</td>
+          </tr>
+          <tr>
+            <td>REGISTRATION FEE</td>
+            <td class="amount">191.00</td>
+          </tr>
+          <tr>
+            <td>ATHLETIC FEE</td>
+            <td class="amount">301.00</td>
+          </tr>
+          <tr>
+            <td>AUXILIARY FEE</td>
+            <td class="amount">75.00</td>
+          </tr>
+          <tr>
+            <td>GUIDANCE/COUNSELING FEE</td>
+            <td class="amount">201.00</td>
+          </tr>
+          <tr>
+            <td>MEDICAL/DENTAL FEE</td>
+            <td class="amount">267.00</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="total">
+            <td>TOTAL MISCELLANEOUS:</td>
+            <td class="amount">2,232.00</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="assessment-section">
+        <div class="assessment-title">ASSESSMENT</div>
+
+        <div style="font-size: 11px; margin-bottom: 15px">
+          <div class="assessment-item">
+            <strong>Tuition Fee:</strong>
+            <span id="tuitionFee">₱0.00</span>
+          </div>
+          <div class="assessment-item">
+            <strong>Miscellaneous Fee:</strong>
+            <span style="font-weight: bold">₱2,232.00</span>
+          </div>
+          <div class="assessment-item">
+            <strong>Total Amount:</strong>
+            <span id="totalAmount">₱0.00</span>
+          </div>
+          <div
+            class="assessment-item"
+            style="
+              margin-top: 10px;
+              padding-top: 10px;
+              border-top: 1px solid #ccc;
+            "
+          >
+            <strong>Down Payment:</strong>
+            <span id="downPayment">₱0.00</span>
+          </div>
+          <div class="assessment-item">
+            <strong>Monthly Payment:</strong>
+            <span id="monthlyPayment">₱0.00</span>
+          </div>
+          <div class="assessment-item">
+            <strong>Payment Status:</strong>
+            <span id="paymentStatus">N/A</span>
+          </div>
+        </div>
+
+        <div
+          style="
+            font-weight: bold;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #000;
+          "
+        >
+          <div class="assessment-item" style="font-size: 12px">
+            <span>Payment Scheme:</span>
+            <span id="schemeName">N/A</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size: 11px; margin-top: 10px">
+        <strong>Enrollment Status:</strong> <span id="enrollmentStatus">N/A</span><br />
+        <strong>School Year:</strong> <span id="schoolYear">N/A</span><br />
+        <strong>Semester Period:</strong> <span id="semesterPeriod">N/A</span>
+      </div>
+
+      <div class="disclaimer">
+        <p style="margin-bottom: 10px">
+          <strong id="disclaimerName">I, [STUDENT NAME]</strong>, explicitly
+          authorize and give consent to Manuel S. Enverga University Foundation,
+          Candelaria Inc. to process my enrollment and financial records in
+          accordance with the approved rates and institutional policies.
+        </p>
+
+        <p style="margin-bottom: 10px">
+          I understand and agree to abide by all terms and conditions of this
+          enrollment, including payment schedules and academic requirements.
+        </p>
+
+        <p>
+          I consent to the collection, storage, and processing of my personal
+          data for academic administration and communication purposes in
+          compliance with data privacy regulations.
+        </p>
+      </div>
+
+      <div class="signature-section">
+        <div class="signature-box">
+          <div class="signature-line">
+            <div style="margin-bottom: 5px">_________________</div>
+            <div class="signature-title">Treasurer/Cashier</div>
+          </div>
+        </div>
+        <div class="signature-box">
+          <div class="signature-line">
+            <div style="margin-bottom: 5px">_________________</div>
+            <div class="signature-title">Assessed by</div>
+          </div>
+        </div>
+        <div class="signature-box">
+          <div class="signature-line">
+            <div style="margin-bottom: 5px">_________________</div>
+            <div class="signature-title">Registrar/Dean</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 30px; font-size: 10px">
+        <p>Form Generated: <span id="generatedDate"></span></p>
+      </div>
+    </div>
+
+    <script>
+      const SERVER_URL = "https://eucpaynroll-2.onrender.com";
+
+      document.getElementById("generatedDate").textContent = new Date().toLocaleString();
+
+      window.addEventListener('load', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const studentId = urlParams.get('student_id');
+        
+        if (studentId) {
+          document.getElementById('studentIdInput').value = studentId;
+          loadEnrollmentData();
+        }
+      });
+
+      async function loadEnrollmentData() {
+        const studentId = document.getElementById("studentIdInput").value.trim();
+
+        if (!studentId) {
+          showError("Please enter a student ID");
+          return;
+        }
+
+        showLoading(true);
+        hideError();
+
+        try {
+          const enrollmentUrl = `${SERVER_URL}/enrollments/${studentId}?include_relations=true&include_subjects=true`;
+          const enrollmentResponse = await fetch(enrollmentUrl);
+
+          if (!enrollmentResponse.ok) {
+            throw new Error(`HTTP error! status: ${enrollmentResponse.status}`);
+          }
+
+          const enrollmentResult = await enrollmentResponse.json();
+
+          if (enrollmentResult.success && enrollmentResult.data && enrollmentResult.data.length > 0) {
+            const activeEnrollment =
+              enrollmentResult.data.find((e) => e.status === "Enrolled") ||
+              enrollmentResult.data.find((e) => e.status === "Completed") ||
+              enrollmentResult.data[0];
+
+            const scheduleUrl = `${SERVER_URL}/course/schedules/debug/student/${studentId}`;
+            const scheduleResponse = await fetch(scheduleUrl);
+            
+            let scheduleData = null;
+            if (scheduleResponse.ok) {
+              const scheduleResult = await scheduleResponse.json();
+              scheduleData = scheduleResult.details?.schedulesForEnrolledSubjects || [];
+            }
+
+            populateForm(activeEnrollment, scheduleData);
+          } else {
+            showError("No enrollment data found for this student ID");
+          }
+        } catch (error) {
+          console.error("Error loading enrollment data:", error);
+          showError(`Failed to load enrollment data: ${error.message}`);
+        } finally {
+          showLoading(false);
+        }
+      }
+
+      function populateForm(enrollment, scheduleData) {
+        const student = enrollment.student;
+        const program = enrollment.program;
+        const semester = enrollment.semester;
+        const scheme = enrollment.scheme;
+
+        const fullName = `${student.last_name.toUpperCase()}, ${student.first_name.toUpperCase()}`;
+
+        document.getElementById("formNumber").textContent = enrollment.enrollment_id;
+        document.getElementById("studentName").textContent = fullName;
+        document.getElementById("studentId").textContent = enrollment.student_id;
+        document.getElementById("course").textContent = `${program.program_name} (${program.program_code})`;
+        document.getElementById("yearLevel").textContent = enrollment.year_level || student.year_level || "N/A";
+        document.getElementById("semester").textContent = semester.semester_name;
+        document.getElementById("date").textContent = new Date().toLocaleDateString();
+
+        const scheduleMap = {};
+        if (scheduleData && scheduleData.length > 0) {
+          scheduleData.forEach(item => {
+            const subjectCode = item.course_subjects?.subject_code;
+            if (subjectCode && !scheduleMap[subjectCode]) {
+              scheduleMap[subjectCode] = {
+                room: item.room || "TBA",
+                instructor: "TBA"
+              };
+            }
+          });
+        }
+
+        if (enrollment.subjects && enrollment.subjects.length > 0) {
+          const tbody = document.getElementById("subjectTableBody");
+          tbody.innerHTML = "";
+
+          let totalUnits = 0;
+
+          enrollment.subjects.forEach((subject) => {
+            const courseSubject = subject.course_subject;
+            const subjectCode = courseSubject.subject_code;
+            const scheduleInfo = scheduleMap[subjectCode] || { room: "TBA", instructor: "TBA" };
+            
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+              <td class="left">${courseSubject.subject_name}</td>
+              <td>${subjectCode}</td>
+              <td>${courseSubject.units}</td>
+              <td>${scheduleInfo.room}</td>
+              <td>${scheduleInfo.instructor}</td>
+            `;
+
+            tbody.appendChild(row);
+            totalUnits += courseSubject.units;
+          });
+
+          document.getElementById("totalUnits").textContent = totalUnits;
+        }
+
+        const miscFee = 2232.0;
+        const tuitionFee = scheme.amount - miscFee;
+
+        document.getElementById("tuitionFee").textContent = `₱${tuitionFee.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+        document.getElementById("totalAmount").textContent = `₱${scheme.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+        document.getElementById("downPayment").textContent = `₱${scheme.downpayment.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+        document.getElementById("monthlyPayment").textContent = `₱${scheme.monthly_payment.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+        document.getElementById("paymentStatus").textContent = enrollment.payment_status;
+        document.getElementById("schemeName").textContent = scheme.scheme_name;
+
+        document.getElementById("enrollmentStatus").textContent = enrollment.status;
+        document.getElementById("schoolYear").textContent = semester.school_year;
+        document.getElementById("semesterPeriod").textContent = `${semester.start_date} to ${semester.end_date}`;
+
+        document.getElementById("disclaimerName").textContent = `I, ${fullName}`;
+
+        document.getElementById("generatedDate").textContent = new Date().toLocaleString();
+      }
+
+      function showLoading(show) {
+        document.getElementById("loadingMessage").style.display = show ? "block" : "none";
+        document.getElementById("formContainer").style.opacity = show ? "0.5" : "1";
+      }
+
+      function showError(message) {
+        const errorDiv = document.getElementById("errorMessage");
+        errorDiv.textContent = message;
+        errorDiv.style.display = "block";
+      }
+
+      function hideError() {
+        document.getElementById("errorMessage").style.display = "none";
+      }
+
+      document.getElementById("studentIdInput").addEventListener("keypress", function (event) {
+        if (event.key === "Enter") {
+          loadEnrollmentData();
+        }
+      });
+
+      async function downloadFormAsPDF() {
+        try {
+          const downloadBtn = document.querySelector(".download-button");
+          const originalText = downloadBtn.textContent;
+          downloadBtn.textContent = "⏳ Generating PDF...";
+          downloadBtn.disabled = true;
+
+          const formContainer = document.getElementById("formContainer");
+          
+          const canvas = await html2canvas(formContainer, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: "#ffffff",
+            windowWidth: formContainer.scrollWidth,
+            windowHeight: formContainer.scrollHeight
+          });
+
+          const imgData = canvas.toDataURL("image/png");
+
+          const { jsPDF } = window.jspdf;
+          
+          const imgWidth = 210;
+          const pageHeight = 297;
+          const imgHeight = (canvas.height * imgWidth) / canvas.width;
+          
+          let heightLeft = imgHeight;
+          let position = 0;
+
+          const pdf = new jsPDF("p", "mm", "a4");
+          
+          pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+
+          while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+          }
+
+          const studentId = document.getElementById("studentId").textContent.trim();
+          const studentName = document.getElementById("studentName").textContent.trim();
+          const timestamp = new Date().toISOString().split("T")[0];
+          const cleanName = studentName.replace(/[^a-z0-9]/gi, "_");
+          const filename = `Enrollment_Form_${studentId}_${cleanName}_${timestamp}.pdf`;
+
+          pdf.save(filename);
+
+          downloadBtn.textContent = originalText;
+          downloadBtn.disabled = false;
+
+        } catch (error) {
+          console.error("Error generating PDF:", error);
+
+          const downloadBtn = document.querySelector(".download-button");
+          downloadBtn.textContent = "📥 Export PDF";
+          downloadBtn.disabled = false;
+        }
+      }
+    </script>
+  </body>
+</html>

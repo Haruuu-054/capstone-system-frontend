@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Management - MSEUF Candelaria</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --maroon: #8f0000;
+            --maroon-dark: #6b0000;
+            --gold: #FFD700;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #8f0000 0%, #c41e3a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        
+        .course-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid var(--maroon);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.6s;
+        }
+        
+        .course-card:hover::before {
+            left: 100%;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(143, 0, 0, 0.15);
+            border-left-width: 6px;
+        }
+        
+        .btn-maroon {
+            background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn-maroon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(143, 0, 0, 0.3);
+        }
+        
+        .btn-maroon:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .schedule-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+        }
+        
+        .schedule-modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .schedule-modal-content {
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideUp {
+            from { 
+                transform: translateY(30px); 
+                opacity: 0; 
+            }
+            to { 
+                transform: translateY(0); 
+                opacity: 1; 
+            }
+        }
+        
+        .schedule-input:focus, .schedule-select:focus {
+            outline: none;
+            border-color: var(--maroon);
+            box-shadow: 0 0 0 3px rgba(143, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .schedule-input, .schedule-select {
+            transition: all 0.2s ease;
+        }
+        
+        .day-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.1));
+            color: #9a7b00;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--maroon);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c00;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .success-message {
+            background: #efe;
+            border: 1px solid #cfc;
+            color: #0a0;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        /* NEW: Conflict Detection Styles */
+        .conflict-warning {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .conflict-warning.show {
+            display: block;
+        }
+
+        .conflict-warning i {
+            color: #d97706;
+        }
+
+        .conflict-list {
+            margin-top: 8px;
+            padding-left: 24px;
+        }
+
+        .conflict-item {
+            color: #92400e;
+            font-size: 0.875rem;
+            margin: 4px 0;
+        }
+
+        .schedule-preview {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .schedule-preview.show {
+            display: block;
+        }
+
+        .preview-title {
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-box i {
+            color: #0284c7;
+        }
+
+        .info-box p {
+            color: #0c4a6e;
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        /* NEW: Selection Interface Styles */
+        .selection-interface {
+            background: linear-gradient(135deg, rgba(143, 0, 0, 0.05) 0%, rgba(255, 215, 0, 0.05) 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(143, 0, 0, 0.1);
+        }
+
+        .selection-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--maroon);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .selection-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .selection-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .selection-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-color: var(--maroon);
+        }
+
+        .selection-card.active {
+            border-color: var(--maroon);
+            background: rgba(143, 0, 0, 0.03);
+        }
+
+        .selection-card h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--maroon);
+            margin-bottom: 8px;
+        }
+
+        .selection-card p {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 16px;
+        }
+
+        .selection-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 24px;
+            gap: 12px;
+        }
+
+        .year-levels {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .year-level {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid #e5e7eb;
+        }
+
+        .year-level:hover {
+            border-color: var(--maroon);
+            transform: translateY(-2px);
+        }
+
+        .year-level.active {
+            background: var(--maroon);
+            color: white;
+            border-color: var(--maroon);
+        }
+
+        .year-level h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .year-level p {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .selected-course-display {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--maroon);
+        }
+
+        .selected-course-display h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--maroon);
+            margin-bottom: 8px;
+        }
+
+        .selected-course-display p {
+            color: #6b7280;
+            margin-bottom: 0;
+        }
+
+        .view-schedules-btn {
+            background: var(--maroon);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .view-schedules-btn:hover {
+            background: var(--maroon-dark);
+            transform: translateY(-2px);
+        }
+
+        .view-schedules-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="scheduleScreen" class="p-4 sm:p-8 max-w-[1600px] mx-auto">
+        
+        <!-- Header -->
+        <div class="glass-card rounded-2xl shadow-lg p-6 sm:p-8 mb-8">
+            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+                <div class="flex-1">
+                    <div class="flex items-center gap-4 mb-3">
+                        <div class="w-16 h-16 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-2xl flex items-center justify-center shadow-lg">
+                            <i class="fas fa-calendar-alt text-white text-3xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-3xl sm:text-4xl font-bold gradient-text">
+                                Course Schedule Management
+                            </h2>
+                            <p class="text-gray-600 text-base sm:text-lg mt-1">
+                                📅 Manage course schedules across all year levels
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selection Interface -->
+        <div id="selectionInterface" class="selection-interface">
+            <div class="selection-title">
+                <i class="fas fa-filter"></i>
+                Select Course and Year Level
+            </div>
+            
+            <div class="selection-grid">
+                <!-- Course Selection -->
+                <div class="selection-card" id="courseSelection">
+                    <h3>Select a Course</h3>
+                    <p>Choose a course to view or manage its schedules</p>
+                    <div id="courseList" class="space-y-3 max-h-80 overflow-y-auto">
+                        <!-- Courses will be populated here -->
+                    </div>
+                </div>
+                
+                <!-- Year Level Selection -->
+                <div class="selection-card" id="yearSelection">
+                    <h3>Select Year Level</h3>
+                    <p>Choose a year level for the selected course</p>
+                    <div class="year-levels">
+                        <div class="year-level" data-year="1">
+                            <h4>1st Year</h4>
+                            <p>Freshman</p>
+                        </div>
+                        <div class="year-level" data-year="2">
+                            <h4>2nd Year</h4>
+                            <p>Sophomore</p>
+                        </div>
+                        <div class="year-level" data-year="3">
+                            <h4>3rd Year</h4>
+                            <p>Junior</p>
+                        </div>
+                        <div class="year-level" data-year="4">
+                            <h4>4th Year</h4>
+                            <p>Senior</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="selection-actions">
+                <button id="resetSelection" class="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all font-bold">
+                    <i class="fas fa-redo mr-2"></i>Reset Selection
+                </button>
+                <button id="viewSchedules" class="btn-maroon px-6 py-3 rounded-xl font-bold shadow-lg" disabled>
+                    <i class="fas fa-eye mr-2"></i>View Schedules
+                </button>
+            </div>
+        </div>
+
+        <!-- Selected Course Display -->
+        <div id="selectedCourseDisplay" class="selected-course-display hidden">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 id="selectedCourseName">Course Name</h2>
+                    <p id="selectedYearLevel">Year Level</p>
+                </div>
+                <button id="changeSelection" class="view-schedules-btn">
+                    <i class="fas fa-edit mr-2"></i>Change Selection
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="text-center py-20 hidden">
+            <div class="loading-spinner"></div>
+            <p class="text-gray-600 mt-4">Loading schedules...</p>
+        </div>
+
+        <!-- Courses Container -->
+        <div id="coursesContainer" class="space-y-6 hidden">
+            <!-- Schedules will be dynamically rendered here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-20">
+            <div class="w-24 h-24 bg-gradient-to-br from-gray-200 to-gray-300 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <i class="fas fa-book-open text-gray-400 text-4xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-700 mb-3">No Schedules Found</h3>
+            <p class="text-gray-500 mb-8 text-lg">No schedules match your current filters</p>
+        </div>
+    </div>
+
+    <!-- Add/Edit Schedule Modal -->
+    <div id="scheduleModal" class="schedule-modal">
+        <div class="schedule-modal-content glass-card rounded-2xl shadow-2xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 glass-card border-b-2 border-gray-200 px-8 py-6 rounded-t-2xl z-10">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-2xl font-bold gradient-text flex items-center gap-3">
+                            <i class="fas fa-calendar-plus"></i>
+                            <span id="modalTitle">Create New Schedule</span>
+                        </h3>
+                        <p class="text-sm text-gray-500 mt-1" id="modalSubtitle">Add a new class schedule</p>
+                    </div>
+                    <button id="closeModal" class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-xl transition-all">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <form id="scheduleForm" class="p-8 space-y-6">
+                <div id="formMessages"></div>
+
+                <!-- Info Box -->
+                <div class="info-box">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-info-circle text-xl mt-1"></i>
+                        <div>
+                            <p class="font-semibold mb-1">Automatic Conflict Detection</p>
+                            <p>The system will check for time conflicts with existing schedules and prevent double-booking.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Subject Dropdown -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                            <i class="fas fa-book text-gray-500"></i>
+                            Subject *
+                        </label>
+                        <select 
+                            id="subjectSelect" 
+                            required 
+                            class="schedule-select w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl transition-all font-medium"
+                            style="max-height: 200px; overflow-y: auto;"
+                        >
+                            <option value="">Select a subject</option>
+                        </select>
+                    </div>
+
+                    <!-- Program (Read-only) -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                            <i class="fas fa-graduation-cap text-gray-500"></i>
+                            Program
+                        </label>
+                        <input 
+                            type="text" 
+                            id="programDisplay" 
+                            class="schedule-input w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl bg-gray-50 font-medium"
+                            readonly
+                        />
+                    </div>
+
+                    <!-- Year Level (Read-only) -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                            <i class="fas fa-layer-group text-gray-500"></i>
+                            Year Level *
+                        </label>
+                        <input 
+                            type="text" 
+                            id="yearLevelDisplay" 
+                            class="schedule-input w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl bg-gray-50 font-medium"
+                            readonly
+                        />
+                    </div>
+
+                    <!-- Batch -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                            <i class="fas fa-users text-gray-500"></i>
+                            Batch/Section *
+                        </label>
+                        <input 
+                            type="text" 
+                            id="batch" 
+                            placeholder="e.g., Batch A, Batch B"
+                            class="schedule-input w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl transition-all font-medium"
+                            required
+                        />
+                    </div>
+
+                    <!-- Days (Multiple Selection) -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                            <i class="fas fa-calendar-day text-gray-500"></i>
+                            Days * (Select multiple)
+                        </label>
+                        <select 
+                            id="daysSelect" 
+                            multiple 
+                            required
+                            class="schedule-select w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl transition-all font-medium bg-white" 
+                            style="height: 150px;"
+                        >
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                        </select>
+                        <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                            <i class="fas fa-info-circle"></i>
+                            Hold Ctrl/Cmd to select multiple days
+                        </p>
+                    </div>
+
+                    <!-- Start Time -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                            <i class="fas fa-clock text-gray-500"></i>
+                            Start Time *
+                        </label>
+                        <input 
+                            type="time" 
+                            id="startTime" 
+                            class="schedule-input w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl transition-all font-medium"
+                            required
+                        />
+                    </div>
+
+                    <!-- End Time -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                            <i class="fas fa-clock text-gray-500"></i>
+                            End Time *
+                        </label>
+                        <input 
+                            type="time" 
+                            id="endTime" 
+                            class="schedule-input w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl transition-all font-medium"
+                            required
+                        />
+                    </div>
+
+                    <!-- Conflict Warning -->
+                    <div class="md:col-span-2">
+                        <div id="conflictWarning" class="conflict-warning">
+                            <div class="flex items-start gap-2">
+                                <i class="fas fa-exclamation-triangle text-xl"></i>
+                                <div>
+                                    <p class="font-semibold text-amber-800">Time Conflict Detected!</p>
+                                    <ul id="conflictList" class="conflict-list"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Schedule Preview for Selected Days -->
+                        <div id="schedulePreview" class="schedule-preview">
+                            <div class="preview-title">
+                                <i class="fas fa-calendar-check text-maroon"></i>
+                                <span>Existing Schedules for Selected Days</span>
+                            </div>
+                            <div id="schedulePreviewContent"></div>
+                        </div>
+                    </div>
+
+                    <!-- Room -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                            <i class="fas fa-door-open text-gray-500"></i>
+                            Room *
+                        </label>
+                        <input 
+                            type="text" 
+                            id="room" 
+                            placeholder="e.g., WLE-309"
+                            class="schedule-input w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl transition-all font-medium"
+                            required
+                        />
+                    </div>
+
+                    <!-- Teacher -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                            <i class="fas fa-chalkboard-teacher text-gray-500"></i>
+                            Instructor
+                        </label>
+                        <select 
+                            id="instructorSelect"
+                            class="schedule-select w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl transition-all font-medium bg-white"
+                        >
+                            <option value="">Select Instructor (Optional)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-4 pt-6 border-t-2 border-gray-100">
+                    <button 
+                        type="button" 
+                        id="cancelBtn"
+                        class="flex-1 px-6 py-4 border-2 border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all font-bold"
+                    >
+                        Cancel
+                    </button>
+                    <button 
+                        type="submit"
+                        id="submitBtn"
+                        class="flex-1 btn-maroon px-6 py-4 rounded-xl font-bold shadow-lg"
+                    >
+                        <i class="fas fa-save mr-2"></i>
+                        Save Schedule
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ===============================
+        // Configuration
+        // ===============================
+        const API_BASE_URL = 'https://eucpaynroll-2.onrender.com';
+        const DEBOUNCE_DELAY = 300;
+
+        // Global variables for conflict detection
+        let existingSchedules = [];
+        let activeSemester = null;
+        let currentModalContext = null;
+
+        // State management
+        let programs = [];
+        let schedules = [];
+        let teachers = [];
+        let currentProgramId = null;
+        let currentYearLevel = null;
+        let currentScheduleId = null;
+        let isEditingSchedule = false;
+        let searchTimeout = null;
+
+        // Selection state
+        let selectedProgramId = null;
+        let selectedYearLevel = null;
+
+        // DOM Elements
+        let coursesContainer;
+        let emptyState;
+        let loadingState;
+        let scheduleModal;
+        let closeModal;
+        let cancelBtn;
+        let scheduleForm;
+        let formMessages;
+        let submitBtn;
+        
+        // Selection interface elements
+        let selectionInterface;
+        let courseList;
+        let yearLevels;
+        let viewSchedulesBtn;
+        let resetSelectionBtn;
+        let selectedCourseDisplay;
+        let selectedCourseName;
+        let selectedYearLevelDisplay;
+        let changeSelectionBtn;
+
+        // Initialize the application
+        async function init() {
+            try {
+                // Get DOM elements
+                coursesContainer = document.getElementById('coursesContainer');
+                emptyState = document.getElementById('emptyState');
+                loadingState = document.getElementById('loadingState');
+                scheduleModal = document.getElementById('scheduleModal');
+                closeModal = document.getElementById('closeModal');
+                cancelBtn = document.getElementById('cancelBtn');
+                scheduleForm = document.getElementById('scheduleForm');
+                formMessages = document.getElementById('formMessages');
+                submitBtn = document.getElementById('submitBtn');
+                
+                // Selection interface elements
+                selectionInterface = document.getElementById('selectionInterface');
+                courseList = document.getElementById('courseList');
+                yearLevels = document.querySelectorAll('.year-level');
+                viewSchedulesBtn = document.getElementById('viewSchedules');
+                resetSelectionBtn = document.getElementById('resetSelection');
+                selectedCourseDisplay = document.getElementById('selectedCourseDisplay');
+                selectedCourseName = document.getElementById('selectedCourseName');
+                selectedYearLevelDisplay = document.getElementById('selectedYearLevel');
+                changeSelectionBtn = document.getElementById('changeSelection');
+
+                if (!coursesContainer) {
+                    console.error('Schedule screen elements not found');
+                    return;
+                }
+
+                // Show loading state
+                showLoading(true, 'Loading schedule data...');
+
+                // Load active semester first
+                await loadActiveSemester();
+
+                // Load initial data
+                await loadInitialData();
+
+                setupEventListeners();
+                setupKeyboardShortcuts();
+
+                // Hide loading state
+                showLoading(false);
+
+                // Show success message
+                showNotification('Schedule management loaded successfully', 'success');
+
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showNotification('Failed to initialize schedule management. Please refresh the page.', 'error');
+                showLoading(false);
+                showErrorState('Initialization failed. Please refresh the page.');
+            }
+        }
+
+        // Load active semester
+        async function loadActiveSemester() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/semesters/active`);
+                if (!response.ok) throw new Error('Failed to fetch active semester');
+
+                const result = await response.json();
+                activeSemester = result;
+                console.log('✅ Active semester loaded:', activeSemester);
+            } catch (error) {
+                console.error('❌ Error loading active semester:', error);
+            }
+        }
+
+        // Load initial data
+        async function loadInitialData() {
+            const errors = [];
+
+            try {
+                await loadPrograms();
+            } catch (error) {
+                errors.push('Programs');
+                console.error('Failed to load programs:', error);
+            }
+
+            try {
+                await loadTeachers();
+            } catch (error) {
+                errors.push('Teachers');
+                console.error('Failed to load teachers:', error);
+            }
+
+            try {
+                await loadSchedules();
+            } catch (error) {
+                errors.push('Schedules');
+                console.error('Failed to load schedules:', error);
+            }
+
+            // Update teacher names now that everything is loaded
+            if (teachers.length > 0 && schedules.length > 0) {
+                updateScheduleTeacherNames();
+            }
+
+            // Render course selection interface
+            renderCourseSelection();
+
+            if (errors.length > 0) {
+                showNotification(`Warning: Failed to load ${errors.join(', ')}`, 'warning');
+            }
+        }
+
+        // Render course selection interface
+        function renderCourseSelection() {
+            if (!courseList || programs.length === 0) return;
+
+            courseList.innerHTML = '';
+
+            programs.forEach(program => {
+                const programId = program.program_id || program.programId || program.course_id;
+                const programName = program.program_name || 'Unknown Program';
+                const programCode = program.program_code || 'N/A';
+                
+                const courseItem = document.createElement('div');
+                courseItem.className = 'p-3 border border-gray-200 rounded-lg cursor-pointer transition-all hover:bg-gray-50';
+                courseItem.dataset.programId = programId;
+                
+                courseItem.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-lg flex items-center justify-center">
+                            <i class="fas fa-book text-white"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${programName}</h4>
+                            <p class="text-sm text-gray-600">${programCode}</p>
+                        </div>
+                    </div>
+                `;
+                
+                courseItem.addEventListener('click', () => {
+                    // Remove active class from all course items
+                    document.querySelectorAll('#courseList > div').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    
+                    // Add active class to selected course
+                    courseItem.classList.add('active');
+                    
+                    // Store selected program
+                    selectedProgramId = programId;
+                    
+                    // Enable year level selection
+                    document.querySelectorAll('.year-level').forEach(level => {
+                        level.classList.remove('disabled');
+                    });
+                    
+                    // Check if we can enable the view schedules button
+                    updateViewSchedulesButton();
+                });
+                
+                courseList.appendChild(courseItem);
+            });
+        }
+
+        // Update view schedules button state
+        function updateViewSchedulesButton() {
+            if (viewSchedulesBtn) {
+                viewSchedulesBtn.disabled = !(selectedProgramId && selectedYearLevel);
+            }
+        }
+
+        // Setup event listeners for selection interface
+        function setupSelectionEventListeners() {
+            // Year level selection
+            yearLevels.forEach(level => {
+                level.addEventListener('click', function() {
+                    if (this.classList.contains('disabled')) return;
+                    
+                    // Remove active class from all year levels
+                    yearLevels.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to selected year level
+                    this.classList.add('active');
+                    
+                    // Store selected year level
+                    selectedYearLevel = parseInt(this.dataset.year);
+                    
+                    // Check if we can enable the view schedules button
+                    updateViewSchedulesButton();
+                });
+            });
+            
+            // View schedules button
+            viewSchedulesBtn.addEventListener('click', () => {
+                if (!selectedProgramId || !selectedYearLevel) return;
+                
+                // Show selected course display
+                showSelectedCourseDisplay();
+                
+                // Load and display schedules for selected course and year
+                loadAndDisplaySchedules();
+            });
+            
+            // Reset selection button
+            resetSelectionBtn.addEventListener('click', resetSelection);
+            
+            // Change selection button
+            changeSelectionBtn.addEventListener('click', resetSelection);
+        }
+
+        // Show selected course display
+        function showSelectedCourseDisplay() {
+            if (!selectedCourseDisplay || !selectedCourseName || !selectedYearLevelDisplay) return;
+            
+            const program = programs.find(p => 
+                (p.program_id || p.programId || p.course_id) === selectedProgramId
+            );
+            
+            if (program) {
+                selectedCourseName.textContent = program.program_name || 'Unknown Program';
+                selectedYearLevelDisplay.textContent = `${selectedYearLevel}${getOrdinalSuffix(selectedYearLevel)} Year`;
+                
+                selectionInterface.classList.add('hidden');
+                selectedCourseDisplay.classList.remove('hidden');
+            }
+        }
+
+        // Load and display schedules for selected course and year
+        async function loadAndDisplaySchedules() {
+            showLoading(true, 'Loading schedules...');
+            
+            try {
+                // Filter schedules by selected program and year level
+                const filteredSchedules = schedules.filter(schedule => {
+                    const programId = schedule.courseId || schedule.program_id || schedule.programId || schedule.course_id;
+                    const yearLevel = schedule.yearLevel || schedule.year_level;
+                    
+                    return programId === selectedProgramId && yearLevel === selectedYearLevel;
+                });
+                
+                // Render the filtered schedules
+                renderFilteredSchedules(filteredSchedules);
+                
+                showLoading(false);
+            } catch (error) {
+                console.error('Error loading schedules:', error);
+                showNotification('Failed to load schedules', 'error');
+                showLoading(false);
+            }
+        }
+
+        // Render filtered schedules
+        function renderFilteredSchedules(filteredSchedules) {
+            if (!coursesContainer || !emptyState) return;
+            
+            coursesContainer.innerHTML = '';
+            
+            if (filteredSchedules.length === 0) {
+                showEmptyState('No schedules found', `No schedules found for the selected course and year level`);
+                coursesContainer.classList.add('hidden');
+                return;
+            }
+            
+            // Group schedules by batch
+            const schedulesByBatch = {};
+            filteredSchedules.forEach(schedule => {
+                const batch = schedule.batch || 'Default';
+                if (!schedulesByBatch[batch]) {
+                    schedulesByBatch[batch] = [];
+                }
+                schedulesByBatch[batch].push(schedule);
+            });
+            
+            // Create schedule cards for each batch
+            Object.keys(schedulesByBatch).forEach(batch => {
+                const batchSchedules = schedulesByBatch[batch];
+                const batchCard = createBatchCard(batch, batchSchedules);
+                coursesContainer.appendChild(batchCard);
+            });
+            
+            coursesContainer.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            
+            // Attach event listeners to schedule items
+            attachScheduleEventListeners(coursesContainer);
+            
+            animateCards();
+        }
+
+        // Create batch card
+        function createBatchCard(batch, batchSchedules) {
+            const batchCard = document.createElement('div');
+            batchCard.className = 'course-card glass-card rounded-2xl shadow-lg p-6 mb-6';
+            
+            batchCard.innerHTML = `
+                <div class="course-header flex items-start justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="course-icon w-12 h-12 bg-gradient-to-br from-[#8f0000] to-[#dd0e0e] rounded-xl flex items-center justify-center shadow-md mr-4">
+                            <i class="fas fa-users text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800">${batch}</h3>
+                            <p class="text-gray-600 text-sm">${batchSchedules.length} schedule${batchSchedules.length !== 1 ? 's' : ''}</p>
+                        </div>
+                    </div>
+                    <button class="btn-maroon px-4 py-2 rounded-xl flex items-center gap-2 add-schedule-btn" 
+                            data-program-id="${selectedProgramId}" 
+                            data-year="${selectedYearLevel}">
+                        <i class="fas fa-plus"></i>
+                        Add Schedule
+                    </button>
+                </div>
+                <div class="space-y-4">
+                    ${batchSchedules.map(schedule => {
+                        const days = Array.isArray(schedule.days) ? schedule.days : [];
+                        return `
+                            <div class="schedule-item p-5 border-2 border-gray-100 rounded-xl hover:border-maroon transition-all">
+                                <div class="flex items-start justify-between">
+                                    <div class="flex-1">
+                                        <div class="flex items-start gap-4 mb-4">
+                                            <div class="w-12 h-12 bg-gradient-to-br from-[#8f0000] to-[#dd0e0e] rounded-xl flex items-center justify-center shadow-md">
+                                                <i class="fas fa-book text-white"></i>
+                                            </div>
+                                            <div class="flex-1">
+                                                <h5 class="text-lg font-bold text-gray-800 mb-1">${schedule.subject_name || 'Unknown Subject'}</h5>
+                                                <p class="text-sm text-gray-600 font-medium mb-3">${schedule.subject_code || 'N/A'}</p>
+                                                <div class="flex flex-wrap gap-3">
+                                                    ${days.length > 0 ? `
+                                                    <span class="day-badge">
+                                                        <i class="fas fa-calendar"></i>
+                                                        ${days.join(', ')}
+                                                    </span>
+                                                    ` : ''}
+                                                    <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-xl text-xs font-semibold">
+                                                        <i class="fas fa-clock"></i>
+                                                        ${formatTime(schedule.start_time)} - ${formatTime(schedule.end_time)}
+                                                    </span>
+                                                    <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded-xl text-xs font-semibold">
+                                                        <i class="fas fa-door-open"></i>
+                                                        ${schedule.room || 'TBA'}
+                                                    </span>
+                                                    <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-amber-50 text-amber-700 rounded-xl text-xs font-semibold">
+                                                        <i class="fas fa-chalkboard-teacher"></i>
+                                                        ${schedule.teacher_name || 'TBA'}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2 ml-4">
+                                        <button class="action-btn w-9 h-9 flex items-center justify-center bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-all edit-schedule-btn" 
+                                                data-schedule-id="${schedule.schedule_id}"
+                                                data-program-id="${selectedProgramId}"
+                                                data-year="${selectedYearLevel}"
+                                                title="Edit schedule">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="action-btn w-9 h-9 flex items-center justify-center bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-all delete-schedule-btn" 
+                                                data-schedule-id="${schedule.schedule_id}"
+                                                title="Delete schedule">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            
+            return batchCard;
+        }
+
+        // Reset selection
+        function resetSelection() {
+            selectedProgramId = null;
+            selectedYearLevel = null;
+            
+            // Reset UI
+            document.querySelectorAll('#courseList > div').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.year-level').forEach(level => {
+                level.classList.remove('active');
+            });
+            
+            viewSchedulesBtn.disabled = true;
+            
+            // Show selection interface, hide schedules
+            selectionInterface.classList.remove('hidden');
+            selectedCourseDisplay.classList.add('hidden');
+            coursesContainer.classList.add('hidden');
+            emptyState.classList.add('hidden');
+        }
+
+        // ===============================
+        // MISSING FUNCTIONS - ADDED BELOW
+        // ===============================
+
+        // Open schedule modal
+        async function openScheduleModal(programId, yearLevel) {
+            const program = programs.find(p => p.program_id === programId);
+            if (!program) {
+                showNotification('Program not found', 'error');
+                return;
+            }
+
+            scheduleForm.reset();
+            clearFormMessages();
+
+            document.getElementById('modalTitle').textContent = 'Create New Schedule';
+            document.getElementById('modalSubtitle').textContent = `Add schedule for ${program.program_name} - ${yearLevel}${getOrdinalSuffix(yearLevel)} Year`;
+
+            document.getElementById('programDisplay').value = `${program.program_code} - ${program.program_name}`;
+            document.getElementById('yearLevelDisplay').value = `${yearLevel}${getOrdinalSuffix(yearLevel)} Year`;
+
+            currentProgramId = programId;
+            currentYearLevel = yearLevel;
+            isEditingSchedule = false;
+            currentScheduleId = null;
+
+            // Set modal context for conflict detection
+            currentModalContext = { programId, yearLevel, batch: '' };
+
+            // Load existing schedules
+            const batchInput = document.getElementById('batch');
+            if (batchInput && batchInput.value) {
+                await loadExistingSchedules(programId, yearLevel, batchInput.value);
+            }
+
+            await populateSubjectDropdown(programId, yearLevel, '');
+            
+            // Setup conflict detection
+            setupConflictDetection();
+
+            scheduleModal.classList.add('active');
+
+            setTimeout(() => {
+                document.getElementById('subjectSelect')?.focus();
+            }, 100);
+        }
+
+        // Close schedule modal
+        function closeScheduleModal() {
+            scheduleModal.classList.remove('active');
+            scheduleForm.reset();
+            clearFormMessages();
+            currentProgramId = null;
+            currentYearLevel = null;
+            currentScheduleId = null;
+            isEditingSchedule = false;
+            currentModalContext = null;
+            existingSchedules = [];
+            
+            // Clear conflict warnings
+            const conflictWarning = document.getElementById('conflictWarning');
+            const schedulePreview = document.getElementById('schedulePreview');
+            if (conflictWarning) conflictWarning.classList.remove('show');
+            if (schedulePreview) schedulePreview.classList.remove('show');
+        }
+
+        // Load existing schedules for conflict detection
+        async function loadExistingSchedules(programId, yearLevel, batch) {
+            if (!activeSemester || !programId || !yearLevel || !batch) {
+                existingSchedules = [];
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/course/schedules/program/${programId}/year/${yearLevel}/batch/${encodeURIComponent(batch)}/semester/${activeSemester.semester_id}`,
+                    {
+                        method: 'GET',
+                        headers: { 'Content-Type': 'application/json' }
+                    }
+                );
+
+                if (!response.ok) {
+                    existingSchedules = [];
+                    return;
+                }
+
+                const data = await response.json();
+                existingSchedules = data;
+                console.log('✅ Loaded existing schedules:', existingSchedules.length);
+            } catch (error) {
+                console.error('❌ Error loading existing schedules:', error);
+                existingSchedules = [];
+            }
+        }
+
+        // Setup conflict detection
+        function setupConflictDetection() {
+            const daysSelect = document.getElementById('daysSelect');
+            const startTimeInput = document.getElementById('startTime');
+            const endTimeInput = document.getElementById('endTime');
+            const batchInput = document.getElementById('batch');
+
+            if (!daysSelect || !startTimeInput || !endTimeInput) return;
+
+            // Remove old listeners
+            daysSelect.removeEventListener('change', handleConflictCheck);
+            startTimeInput.removeEventListener('change', handleConflictCheck);
+            endTimeInput.removeEventListener('change', handleConflictCheck);
+            if (batchInput) {
+                batchInput.removeEventListener('input', handleBatchChange);
+            }
+
+            // Add new listeners
+            daysSelect.addEventListener('change', handleConflictCheck);
+            startTimeInput.addEventListener('change', handleConflictCheck);
+            endTimeInput.addEventListener('change', handleConflictCheck);
+            if (batchInput) {
+                batchInput.addEventListener('input', handleBatchChange);
+            }
+        }
+
+        async function handleBatchChange() {
+            const batch = document.getElementById('batch').value.trim();
+            if (batch && currentModalContext) {
+                await loadExistingSchedules(
+                    currentModalContext.programId,
+                    currentModalContext.yearLevel,
+                    batch
+                );
+                handleConflictCheck();
+            }
+        }
+
+        function handleConflictCheck() {
+            updateSchedulePreview();
+            checkTimeConflicts();
+        }
+
+        function updateSchedulePreview() {
+            const daysSelect = document.getElementById('daysSelect');
+            const previewContainer = document.getElementById('schedulePreview');
+            const previewContent = document.getElementById('schedulePreviewContent');
+
+            if (!daysSelect || !previewContainer || !previewContent) return;
+
+            const selectedDays = Array.from(daysSelect.selectedOptions).map(opt => opt.value);
+
+            if (selectedDays.length === 0 || !existingSchedules || existingSchedules.length === 0) {
+                previewContainer.classList.remove('show');
+                return;
+            }
+
+            const relevantSchedules = existingSchedules.filter(schedule => {
+                return schedule.schedule_day_mapping?.some(dayMap =>
+                    selectedDays.includes(dayMap.day_of_week)
+                );
+            });
+
+            if (relevantSchedules.length === 0) {
+                previewContainer.classList.remove('show');
+                return;
+            }
+
+            const schedulesByDay = {};
+            selectedDays.forEach(day => {
+                schedulesByDay[day] = [];
+            });
+
+            relevantSchedules.forEach(schedule => {
+                schedule.schedule_day_mapping?.forEach(dayMap => {
+                    if (selectedDays.includes(dayMap.day_of_week)) {
+                        schedulesByDay[dayMap.day_of_week].push({
+                            subject: schedule.course_subjects?.subject_code || 'N/A',
+                            start: schedule.start_time,
+                            end: schedule.end_time,
+                            room: schedule.room || 'N/A'
+                        });
+                    }
+                });
+            });
+
+            Object.keys(schedulesByDay).forEach(day => {
+                schedulesByDay[day].sort((a, b) => a.start.localeCompare(b.start));
+            });
+
+            let html = '';
+            selectedDays.forEach(day => {
+                if (schedulesByDay[day].length > 0) {
+                    html += `
+                        <div class="mb-3">
+                            <div class="font-semibold text-sm text-gray-700 mb-2">${day}</div>
+                            <div class="space-y-1">
+                                ${schedulesByDay[day].map(sched => `
+                                    <div class="text-xs p-2 bg-white rounded border border-gray-200">
+                                        <span class="font-semibold" style="color: #8f0000;">${sched.subject}</span>
+                                        <span class="text-gray-600">• ${formatTimeDisplay(sched.start)} - ${formatTimeDisplay(sched.end)}</span>
+                                        <span class="text-gray-500">• ${sched.room}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            previewContent.innerHTML = html;
+            previewContainer.classList.add('show');
+        }
+
+        function checkTimeConflicts() {
+            const daysSelect = document.getElementById('daysSelect');
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const conflictWarning = document.getElementById('conflictWarning');
+            const conflictList = document.getElementById('conflictList');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (!daysSelect || !conflictWarning || !conflictList) return;
+
+            const selectedDays = Array.from(daysSelect.selectedOptions).map(opt => opt.value);
+
+            conflictList.innerHTML = '';
+            conflictWarning.classList.remove('show');
+
+            if (selectedDays.length === 0 || !startTime || !endTime) {
+                if (submitBtn) submitBtn.disabled = false;
+                return;
+            }
+
+            if (!existingSchedules || existingSchedules.length === 0) {
+                if (submitBtn) submitBtn.disabled = false;
+                return;
+            }
+
+            const conflicts = [];
+
+            selectedDays.forEach(day => {
+                const daySchedules = existingSchedules.filter(schedule =>
+                    schedule.schedule_day_mapping?.some(dayMap => dayMap.day_of_week === day)
+                );
+
+                daySchedules.forEach(schedule => {
+                    if (hasTimeOverlap(startTime, endTime, schedule.start_time, schedule.end_time)) {
+                        conflicts.push({
+                            day: day,
+                            subject: schedule.course_subjects?.subject_code || 'Unknown',
+                            time: `${formatTimeDisplay(schedule.start_time)} - ${formatTimeDisplay(schedule.end_time)}`,
+                            room: schedule.room || 'N/A'
+                        });
+                    }
+                });
+            });
+
+            if (conflicts.length > 0) {
+                conflictList.innerHTML = conflicts.map(conflict => `
+                    <li class="conflict-item">
+                        <strong>${conflict.day}</strong>: ${conflict.subject}
+                        (${conflict.time} in ${conflict.room})
+                    </li>
+                `).join('');
+                conflictWarning.classList.add('show');
+                if (submitBtn) submitBtn.disabled = true;
+            } else {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        function hasTimeOverlap(start1, end1, start2, end2) {
+            const toMinutes = (time) => {
+                const [hours, minutes] = time.split(':').map(Number);
+                return hours * 60 + minutes;
+            };
+
+            const s1 = toMinutes(start1);
+            const e1 = toMinutes(end1);
+            const s2 = toMinutes(start2);
+            const e2 = toMinutes(end2);
+
+            return (s1 < e2 && e1 > s2);
+        }
+
+        function formatTimeDisplay(time) {
+            if (!time) return 'N/A';
+            const [hours, minutes] = time.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        // Populate subject dropdown
+        async function populateSubjectDropdown(programId, yearLevel, batch = '') {
+            const subjectSelect = document.getElementById('subjectSelect');
+            if (!subjectSelect) return;
+
+            try {
+                const program = programs.find(p => p.program_id === programId);
+                if (!program) {
+                    subjectSelect.innerHTML = '<option value="">Program not found</option>';
+                    showFormMessage('Selected program not found', 'error');
+                    return;
+                }
+
+                if (!program.subjects_by_year) {
+                    subjectSelect.innerHTML = '<option value="">No subjects available for this program</option>';
+                    return;
+                }
+
+                const yearSubjects = program.subjects_by_year[yearLevel] || [];
+
+                const scheduledSubjectIds = schedules
+                    .filter(s =>
+                        s.program_id === programId &&
+                        s.year_level === yearLevel &&
+                        (!batch || s.batch === batch)
+                    )
+                    .map(s => s.subject_id);
+
+                const availableSubjects = yearSubjects.filter(
+                    subject => !scheduledSubjectIds.includes(subject.subject_id)
+                );
+
+                subjectSelect.innerHTML = '<option value="">Select a subject</option>';
+
+                if (yearSubjects.length === 0) {
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'No subjects defined for this year level';
+                    option.disabled = true;
+                    subjectSelect.appendChild(option);
+                } else if (availableSubjects.length === 0) {
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'All subjects are scheduled for this batch';
+                    option.disabled = true;
+                    subjectSelect.appendChild(option);
+                } else {
+                    availableSubjects.forEach(subject => {
+                        const option = document.createElement('option');
+                        option.value = subject.subject_id;
+                        option.textContent = `${subject.subject_code} - ${subject.subject_name} (${subject.units || 0} units)`;
+                        subjectSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error populating subjects:', error);
+                subjectSelect.innerHTML = '<option value="">Error loading subjects</option>';
+                showFormMessage('Failed to load subjects', 'error');
+            }
+        }
+
+        // Populate teacher dropdown
+        async function populateTeacherDropdown(programId, yearLevel, subjectId) {
+            const instructorSelect = document.getElementById('instructorSelect');
+            if (!instructorSelect) return;
+
+            try {
+                instructorSelect.innerHTML = '<option value="">Select Instructor (Optional)</option>';
+
+                if (teachers && teachers.length > 0) {
+                    teachers.forEach(teacher => {
+                        const option = document.createElement('option');
+                        option.value = teacher.teacher_id;
+                        const fullName = `${teacher.first_name} ${teacher.last_name}`;
+                        option.textContent = fullName;
+                        if (teacher.specialization) {
+                            option.textContent += ` (${teacher.specialization})`;
+                        }
+                        instructorSelect.appendChild(option);
+                    });
+                } else {
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'No teachers available';
+                    option.disabled = true;
+                    instructorSelect.appendChild(option);
+                }
+            } catch (error) {
+                console.error('Error populating teachers:', error);
+                instructorSelect.innerHTML = '<option value="">Error loading teachers</option>';
+                showFormMessage('Failed to load teachers', 'error');
+            }
+        }
+
+        // Handle schedule submit
+        async function handleScheduleSubmit(e) {
+            e.preventDefault();
+
+            try {
+                const subjectId = document.getElementById('subjectSelect').value;
+                const batch = document.getElementById('batch').value.trim();
+                const daysSelect = document.getElementById('daysSelect');
+                const selectedDays = Array.from(daysSelect.selectedOptions).map(opt => opt.value);
+                const startTime = document.getElementById('startTime').value;
+                const endTime = document.getElementById('endTime').value;
+                const room = document.getElementById('room').value.trim();
+
+                let instructorId = document.getElementById('instructorSelect').value;
+                if (!instructorId || instructorId === '' || instructorId === 'null') {
+                    instructorId = null;
+                } else {
+                    instructorId = parseInt(instructorId);
+                }
+
+                // Validation
+                if (!subjectId) {
+                    showFormMessage('Please select a subject', 'error');
+                    return;
+                }
+
+                if (!batch) {
+                    showFormMessage('Please enter a batch/section', 'error');
+                    return;
+                }
+
+                if (selectedDays.length === 0) {
+                    showFormMessage('Please select at least one day', 'error');
+                    return;
+                }
+
+                if (!startTime || !endTime) {
+                    showFormMessage('Please enter start and end times', 'error');
+                    return;
+                }
+
+                if (!room) {
+                    showFormMessage('Please enter a room', 'error');
+                    return;
+                }
+
+                // Final conflict check (skip if editing existing schedule)
+                if (!isEditingSchedule && existingSchedules && existingSchedules.length > 0) {
+                    const hasConflicts = selectedDays.some(day => {
+                        const daySchedules = existingSchedules.filter(schedule =>
+                            schedule.schedule_day_mapping?.some(dayMap => dayMap.day_of_week === day)
+                        );
+                        return daySchedules.some(schedule =>
+                            hasTimeOverlap(startTime, endTime, schedule.start_time, schedule.end_time)
+                        );
+                    });
+
+                    if (hasConflicts) {
+                        showFormMessage('Cannot create schedule: Time conflicts detected!', 'error');
+                        return;
+                    }
+                }
+
+                setSubmitButtonState(true, isEditingSchedule ? 'Updating schedule...' : 'Creating schedules...');
+
+                if (isEditingSchedule) {
+                    // Update existing schedule
+                    const scheduleData = {
+                        subject_id: parseInt(subjectId),
+                        program_id: currentProgramId,
+                        year_level: currentYearLevel,
+                        batch: batch,
+                        days: selectedDays,
+                        start_time: startTime,
+                        end_time: endTime,
+                        room_code: room,
+                        teacher_id: instructorId,
+                        semester_id: activeSemester?.semester_id
+                    };
+
+                    await updateSchedule(currentScheduleId, scheduleData);
+                    showFormMessage('Schedule updated successfully!', 'success');
+
+                    setTimeout(() => {
+                        closeScheduleModal();
+                        location.reload();
+                    }, 1500);
+
+                } else {
+                    // Create new schedules
+                    const schedulePromises = selectedDays.map(day => {
+                        const scheduleData = {
+                            subject_id: parseInt(subjectId),
+                            program_id: currentProgramId,
+                            year_level: currentYearLevel,
+                            batch: batch,
+                            day_of_week: day,
+                            start_time: startTime,
+                            end_time: endTime,
+                            room_code: room,
+                            teacher_id: instructorId,
+                            semester_id: activeSemester?.semester_id
+                        };
+
+                        return createSchedule(scheduleData);
+                    });
+
+                    await Promise.all(schedulePromises);
+                    showFormMessage(`Successfully created ${selectedDays.length} schedule(s)!`, 'success');
+
+                    setTimeout(() => {
+                        closeScheduleModal();
+                        location.reload();
+                    }, 1500);
+                }
+
+            } catch (error) {
+                console.error('Schedule submission error:', error);
+                showFormMessage(error.message || 'Failed to save schedule', 'error');
+                setSubmitButtonState(false);
+            }
+        }
+
+        // Create schedule
+        async function createSchedule(scheduleData) {
+            try {
+                console.log('Creating schedule:', scheduleData);
+
+                const response = await fetch(`${API_BASE_URL}/course/schedules`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(scheduleData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({}));
+                    throw new Error(error.error || error.message || 'Failed to create schedule');
+                }
+
+                const data = await response.json();
+                console.log('Create response:', data);
+
+                showNotification(data.message || 'Schedule created successfully', 'success');
+                return data;
+
+            } catch (error) {
+                console.error('Error creating schedule:', error);
+                throw error;
+            }
+        }
+
+        // Update schedule
+        async function updateSchedule(scheduleId, scheduleData) {
+            try {
+                console.log(`Updating schedule ${scheduleId}:`, scheduleData);
+
+                // Transform data to match backend API format
+                const apiData = {
+                    subjectId: scheduleData.subject_id,
+                    programId: scheduleData.program_id,
+                    yearLevel: scheduleData.year_level,
+                    batch: scheduleData.batch,
+                    startTime: scheduleData.start_time,
+                    endTime: scheduleData.end_time,
+                    room: scheduleData.room_code || scheduleData.room,
+                    teacherId: scheduleData.teacher_id,
+                    days: scheduleData.days,
+                    semesterId: scheduleData.semester_id
+                };
+
+                const response = await fetch(`${API_BASE_URL}/course/schedules/${scheduleId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(apiData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({}));
+                    throw new Error(error.error || error.message || 'Failed to update schedule');
+                }
+
+                const data = await response.json();
+                console.log('Update response:', data);
+
+                showNotification(data.message || 'Schedule updated successfully', 'success');
+                return data;
+
+            } catch (error) {
+                console.error('Error updating schedule:', error);
+                throw error;
+            }
+        }
+
+        // Edit schedule
+        async function editSchedule(scheduleId) {
+            try {
+                showLoading(true, 'Loading schedule details...');
+
+                const response = await fetch(`${API_BASE_URL}/course/schedules/${scheduleId}`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: Failed to load schedule`);
+                }
+
+                const result = await response.json();
+
+                if (!result.success || !result.data) {
+                    throw new Error('Invalid response format from server');
+                }
+
+                const schedule = result.data;
+                console.log('Loaded schedule for editing:', schedule);
+
+                document.getElementById('modalTitle').textContent = 'Edit Schedule';
+                document.getElementById('modalSubtitle').textContent = 'Update schedule information';
+
+                currentProgramId = schedule.program_id;
+                currentYearLevel = schedule.year_level;
+                currentScheduleId = scheduleId;
+                isEditingSchedule = true;
+
+                const program = programs.find(p => p.program_id === schedule.program_id);
+
+                if (!program) {
+                    throw new Error('Program not found');
+                }
+
+                document.getElementById('programDisplay').value =
+                    `${program.program_code} - ${program.program_name}`;
+                document.getElementById('yearLevelDisplay').value =
+                    `${schedule.year_level}${getOrdinalSuffix(schedule.year_level)} Year`;
+
+                document.getElementById('batch').value = schedule.batch || '';
+                document.getElementById('startTime').value = schedule.start_time;
+                document.getElementById('endTime').value = schedule.end_time;
+                document.getElementById('room').value = schedule.room;
+
+                await populateSubjectDropdown(
+                    schedule.program_id,
+                    schedule.year_level,
+                    schedule.batch || ''
+                );
+
+                const subjectSelect = document.getElementById('subjectSelect');
+                let subjectExists = false;
+
+                for (let option of subjectSelect.options) {
+                    if (option.value == schedule.subject_id) {
+                        subjectExists = true;
+                        option.selected = true;
+                        break;
+                    }
+                }
+
+                if (!subjectExists) {
+                    const currentOption = document.createElement('option');
+                    currentOption.value = schedule.subject_id;
+                    currentOption.textContent = `${schedule.subject_code} - ${schedule.subject_name}`;
+                    currentOption.selected = true;
+                    subjectSelect.insertBefore(currentOption, subjectSelect.options[1]);
+                }
+
+                await populateTeacherDropdown(
+                    schedule.program_id,
+                    schedule.year_level,
+                    schedule.subject_id
+                );
+
+                if (schedule.teacher_id) {
+                    document.getElementById('instructorSelect').value = schedule.teacher_id;
+                }
+
+                const daysSelect = document.getElementById('daysSelect');
+                const scheduleDays = Array.isArray(schedule.days) ? schedule.days : [];
+
+                Array.from(daysSelect.options).forEach(option => {
+                    option.selected = scheduleDays.includes(option.value);
+                });
+
+                showLoading(false);
+                scheduleModal.classList.add('active');
+
+                setTimeout(() => {
+                    document.getElementById('batch')?.focus();
+                }, 100);
+
+            } catch (error) {
+                console.error('Error loading schedule for edit:', error);
+                showNotification(error.message || 'Failed to load schedule details', 'error');
+                showLoading(false);
+            }
+        }
+
+        // Delete schedule
+        async function deleteSchedule(scheduleId) {
+            const confirmed = await showConfirmDialog(
+                'Delete Schedule',
+                'Are you sure you want to delete this schedule? This action cannot be undone.'
+            );
+
+            if (!confirmed) return;
+
+            try {
+                showLoading(true, 'Deleting schedule...');
+                await deleteScheduleAPI(scheduleId);
+                await loadSchedules();
+                renderCourseSelection();
+                showLoading(false);
+            } catch (error) {
+                showNotification(error.message || 'Failed to delete schedule', 'error');
+                showLoading(false);
+            }
+        }
+
+        // Delete schedule API
+        async function deleteScheduleAPI(scheduleId) {
+            try {
+                console.log(`Deleting schedule ${scheduleId}`);
+
+                const response = await fetch(`${API_BASE_URL}/course/schedules/${scheduleId}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json().catch(() => ({}));
+                    throw new Error(error.error || error.message || 'Failed to delete schedule');
+                }
+
+                const data = await response.json();
+                console.log('Delete response:', data);
+
+                showNotification(data.message || 'Schedule deleted successfully', 'success');
+
+            } catch (error) {
+                console.error('Error deleting schedule:', error);
+                throw error;
+            }
+        }
+
+        // Show confirm dialog
+        function showConfirmDialog(title, message) {
+            return new Promise((resolve) => {
+                const result = confirm(`${title}\n\n${message}`);
+                resolve(result);
+            });
+        }
+
+        // Set submit button state
+        function setSubmitButtonState(loading, text = null) {
+            if (!submitBtn) return;
+
+            submitBtn.disabled = loading;
+
+            if (loading) {
+                submitBtn.innerHTML = `
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    ${text || 'Saving...'}
+                `;
+            } else {
+                submitBtn.innerHTML = `
+                    <i class="fas fa-save mr-2"></i>
+                    Save Schedule
+                `;
+            }
+        }
+
+        // Show form message
+        function showFormMessage(message, type = 'error') {
+            if (!formMessages) return;
+
+            const className = type === 'error' ? 'error-message' : 'success-message';
+            const icon = type === 'error' ? 'exclamation-triangle' : 'check-circle';
+
+            formMessages.innerHTML = `
+                <div class="${className} animate-fade-in">
+                    <i class="fas fa-${icon} mr-2"></i>
+                    ${message}
+                </div>
+            `;
+
+            formMessages.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Clear form messages
+        function clearFormMessages() {
+            if (formMessages) {
+                formMessages.innerHTML = '';
+            }
+        }
+
+        // Enhanced notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const icons = {
+                success: 'check-circle',
+                error: 'exclamation-circle',
+                warning: 'exclamation-triangle',
+                info: 'info-circle'
+            };
+
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${colors[type]} text-white transform transition-all duration-300`;
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateY(-20px)';
+
+            notification.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-${icons[type]}"></i>
+                    <span>${message}</span>
+                    <button class="ml-2 hover:text-gray-200" onclick="this.parentElement.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.transform = 'translateY(0)';
+            }, 10);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-20px)';
+                setTimeout(() => notification.remove(), 300);
+            }, 5000);
+        }
+
+        // Enhanced loading state
+        function showLoading(show, message = 'Loading...') {
+            if (loadingState) {
+                const loadingText = loadingState.querySelector('p');
+                if (loadingText) {
+                    loadingText.textContent = message;
+                }
+                loadingState.classList.toggle('hidden', !show);
+            }
+            if (coursesContainer) {
+                coursesContainer.classList.toggle('hidden', show);
+            }
+            if (emptyState) {
+                emptyState.classList.toggle('hidden', true);
+            }
+        }
+
+        // Show error state
+        function showErrorState(message) {
+            if (emptyState) {
+                emptyState.innerHTML = `
+                    <div class="text-center py-20">
+                        <div class="w-24 h-24 bg-red-100 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                            <i class="fas fa-exclamation-triangle text-red-500 text-4xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-700 mb-3">Something went wrong</h3>
+                        <p class="text-gray-500 mb-8 text-lg">${message}</p>
+                        <button onclick="location.reload()" class="btn-maroon px-6 py-3 rounded-xl">
+                            <i class="fas fa-sync-alt mr-2"></i>Reload Page
+                        </button>
+                    </div>
+                `;
+                emptyState.classList.remove('hidden');
+                coursesContainer.classList.add('hidden');
+            }
+        }
+
+        // Load programs (courses) from the correct endpoint
+        async function loadPrograms() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/courses`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}: Failed to load programs`);
+
+                const data = await response.json();
+                programs = Array.isArray(data) ? data : [];
+
+                console.log('✓ Programs loaded:', programs.length);
+                console.log('Programs data:', programs);
+
+            } catch (error) {
+                console.error('Error loading programs:', error);
+                throw error;
+            }
+        }
+
+        // Load schedules
+        async function loadSchedules(filters = {}) {
+            try {
+                const url = `${API_BASE_URL}/course/schedules`;
+                console.log('Fetching schedules from:', url);
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        console.warn('Schedules endpoint not found');
+                        schedules = [];
+                        return;
+                    }
+                    throw new Error(`HTTP ${response.status}: Failed to load schedules`);
+                }
+
+                const data = await response.json();
+                console.log('Raw response from API:', data);
+
+                const scheduleMap = new Map();
+
+                data.forEach(item => {
+                    const key = `${item.courseId}-${item.yearLevel}-${item.batch || ''}-${item.subject_id}-${item.startTime}-${item.endTime}-${item.room}`;
+
+                    if (!scheduleMap.has(key)) {
+                        scheduleMap.set(key, {
+                            schedule_id: item.id,
+                            courseId: item.courseId,
+                            program_id: item.courseId,
+                            course_id: item.courseId,
+                            yearLevel: item.yearLevel,
+                            year_level: item.yearLevel,
+                            batch: item.batch,
+                            days: item.day ? [item.day] : [],
+                            start_time: item.startTime,
+                            end_time: item.endTime,
+                            room: item.room,
+                            teacher_id: item.teacher_id,
+                            subject_id: item.subject_id,
+                            subject_code: item.code,
+                            subject_name: item.subject,
+                            units: item.units,
+                            teacher_name: 'TBA'
+                        });
+                    } else {
+                        if (item.day && !scheduleMap.get(key).days.includes(item.day)) {
+                            scheduleMap.get(key).days.push(item.day);
+                        }
+                    }
+                });
+
+                schedules = Array.from(scheduleMap.values());
+
+                console.log('✓ Schedules loaded and transformed:', schedules.length);
+                console.log('Sample schedule:', schedules[0]);
+
+            } catch (error) {
+                console.error('Error loading schedules:', error);
+                schedules = [];
+            }
+        }
+
+        // Load teachers from the instructors/teachers endpoint
+        async function loadTeachers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/instructors/teachers`);
+                if (response.ok) {
+                    const data = await response.json();
+                    teachers = Array.isArray(data) ? data : [];
+                    console.log('✓ Teachers loaded:', teachers.length);
+                    console.log('Teachers data:', teachers);
+
+                    if (schedules.length > 0 && teachers.length > 0) {
+                        updateScheduleTeacherNames();
+                    }
+                } else {
+                    console.warn('Teachers endpoint not available');
+                    teachers = [];
+                }
+            } catch (error) {
+                console.warn('Error loading teachers:', error);
+                teachers = [];
+            }
+        }
+
+        // Update schedule teacher names using the teachers list
+        function updateScheduleTeacherNames() {
+            const teacherMap = new Map();
+            teachers.forEach(teacher => {
+                teacherMap.set(teacher.teacher_id, teacher);
+            });
+
+            schedules.forEach(schedule => {
+                if (schedule.teacher_id) {
+                    const teacher = teacherMap.get(schedule.teacher_id);
+                    if (teacher) {
+                        schedule.teacher_name = `${teacher.first_name || ''} ${teacher.last_name || ''}`.trim();
+                    } else {
+                        schedule.teacher_name = 'TBA';
+                    }
+                } else {
+                    schedule.teacher_name = 'TBA';
+                }
+            });
+
+            console.log('✓ Teacher names updated for schedules');
+        }
+
+        // Show empty state
+        function showEmptyState(title, message) {
+            if (emptyState) {
+                emptyState.innerHTML = `
+                    <div class="text-center py-20">
+                        <div class="w-24 h-24 bg-gray-100 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-calendar-x text-gray-300 text-4xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-700 mb-3">${title}</h3>
+                        <p class="text-gray-500 mb-8 text-lg">${message}</p>
+                    </div>
+                `;
+                emptyState.classList.remove('hidden');
+                coursesContainer.classList.add('hidden');
+            }
+        }
+
+        // Animate cards
+        function animateCards() {
+            const cards = coursesContainer.querySelectorAll('.course-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        }
+
+        // Attach schedule event listeners
+        function attachScheduleEventListeners(container) {
+            container.querySelectorAll('.add-schedule-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    openScheduleModal(
+                        parseInt(this.dataset.programId),
+                        parseInt(this.dataset.year)
+                    );
+                });
+            });
+
+            container.querySelectorAll('.edit-schedule-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    editSchedule(parseInt(this.dataset.scheduleId));
+                });
+            });
+
+            container.querySelectorAll('.delete-schedule-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    deleteSchedule(parseInt(this.dataset.scheduleId));
+                });
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            if (!scheduleForm) {
+                console.error('Schedule form not found');
+                return;
+            }
+
+            // Setup selection interface event listeners
+            setupSelectionEventListeners();
+
+            // Modal controls
+            closeModal?.addEventListener('click', () => closeScheduleModal());
+            cancelBtn?.addEventListener('click', () => closeScheduleModal());
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && scheduleModal.classList.contains('active')) {
+                    closeScheduleModal();
+                }
+            });
+
+            scheduleModal?.addEventListener('click', (e) => {
+                if (e.target === scheduleModal) {
+                    closeScheduleModal();
+                }
+            });
+
+            scheduleForm.addEventListener('submit', handleScheduleSubmit);
+
+            // Batch changes
+            const batchInput = document.getElementById('batch');
+            if (batchInput) {
+                batchInput.addEventListener('blur', async () => {
+                    if (currentProgramId && currentYearLevel) {
+                        showFieldLoading('subjectSelect', true);
+                        await populateSubjectDropdown(currentProgramId, currentYearLevel, batchInput.value);
+                        showFieldLoading('subjectSelect', false);
+                    }
+                });
+            }
+
+            // Subject changes
+            const subjectSelect = document.getElementById('subjectSelect');
+            if (subjectSelect) {
+                subjectSelect.addEventListener('change', async (e) => {
+                    if (e.target.value && currentProgramId && currentYearLevel) {
+                        showFieldLoading('instructorSelect', true);
+                        await populateTeacherDropdown(currentProgramId, currentYearLevel, e.target.value);
+                        showFieldLoading('instructorSelect', false);
+                    }
+                });
+            }
+
+            // Time validation
+            const startTime = document.getElementById('startTime');
+            const endTime = document.getElementById('endTime');
+
+            if (startTime && endTime) {
+                endTime.addEventListener('change', () => {
+                    validateTimeRange(startTime.value, endTime.value);
+                });
+
+                startTime.addEventListener('change', () => {
+                    validateTimeRange(startTime.value, endTime.value);
+                });
+            }
+        }
+
+        // Show field loading
+        function showFieldLoading(fieldId, show) {
+            const field = document.getElementById(fieldId);
+            if (!field) return;
+
+            if (show) {
+                field.disabled = true;
+                field.style.opacity = '0.6';
+                field.style.cursor = 'wait';
+            } else {
+                field.disabled = false;
+                field.style.opacity = '1';
+                field.style.cursor = 'pointer';
+            }
+        }
+
+        // Validate time range
+        function validateTimeRange(startTime, endTime) {
+            if (!startTime || !endTime) return true;
+
+            const start = new Date(`2000-01-01T${startTime}`);
+            const end = new Date(`2000-01-01T${endTime}`);
+
+            if (end <= start) {
+                showFormMessage('End time must be after start time', 'error');
+                return false;
+            }
+
+            clearFormMessages();
+            return true;
+        }
+
+        // Utility functions
+        function formatTime(timeString) {
+            if (!timeString) return '';
+            const [hours, minutes] = timeString.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const formattedHour = hour % 12 || 12;
+            return `${formattedHour}:${minutes} ${ampm}`;
+        }
+
+        function getOrdinalSuffix(num) {
+            const j = num % 10;
+            const k = num % 100;
+            if (j === 1 && k !== 11) return 'st';
+            if (j === 2 && k !== 12) return 'nd';
+            if (j === 3 && k !== 13) return 'rd';
+            return 'th';
+        }
+
+        // Keyboard shortcuts
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                    e.preventDefault();
+                    // Focus on search if available, otherwise do nothing
+                }
+            });
+        }
+
+        // Export initialization
+        window.initScheduleScreen = init;
+
+        // Auto-initialize
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else if (document.getElementById('scheduleScreen')) {
+            init();
+        }
+    </script>
+</body>
+</html>

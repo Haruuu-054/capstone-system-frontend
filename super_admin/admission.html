@@ -1,0 +1,734 @@
+<div class="p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+  <!-- Enhanced Header -->
+  <header class="glass-card rounded-2xl shadow-lg mb-8 overflow-hidden">
+    <div class="bg-gradient-to-r from-[#8f0000] to-[#6b0000] p-6">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
+            <i class="fas fa-users text-white text-2xl"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-3">
+              Applicant Management
+            </h1>
+            <p class="text-white/80 text-sm mt-1">Review and manage all applicants</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="glass-card bg-white/10 backdrop-blur-md px-6 py-3 rounded-xl">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                <i class="fas fa-user-friends text-[#8f0000] text-lg"></i>
+              </div>
+              <div>
+                <span class="text-xs text-[#8f0000] block">Total Applicants</span>
+                <span class="text-2xl font-bold text-[#8f0000]" id="applicant-count">0</span>
+              </div>
+            </div>
+          </div>
+          <button onclick="exportApplicantExcel()" class="bg-white/20 hover:bg-white/30 text-white px-6 py-3 rounded-xl font-bold transition-all flex items-center gap-2">
+            <i class="fas fa-file-excel"></i>
+            Export Excel
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-[1600px] mx-auto">
+    <div id="admissionScreen" class="content-screen">
+      
+      <!-- Enhanced Search and Filter Bar -->
+      <div class="glass-card rounded-2xl shadow-lg border border-white/50 p-6 mb-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          
+          <!-- Search with Icon -->
+          <div class="flex-1 max-w-lg">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">
+              <i class="fas fa-search mr-2"></i>Search Applicants
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <i class="fas fa-search text-gray-400 text-lg"></i>
+              </div>
+              <input
+                type="text"
+                id="search-input"
+                placeholder="Search by name, email, or course..."
+                class="w-full pl-12 pr-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-[#8f0000] focus:border-[#8f0000] transition-all duration-200 bg-white shadow-sm text-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Filters Row -->
+          <div class="flex flex-wrap items-end gap-4">
+            
+            <!-- Status Filter -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">
+                <i class="fas fa-filter mr-2"></i>Status
+              </label>
+              <div class="relative">
+                <select id="status-filter" class="appearance-none bg-white border-2 border-gray-200 rounded-xl px-4 py-3.5 pr-10 focus:ring-2 focus:ring-[#8f0000] focus:border-[#8f0000] transition-all shadow-sm text-sm font-medium min-w-[160px]">
+                  <option value="">All Status</option>
+                  <option value="pending">🟡 Pending</option>
+                  <option value="accepted">🟢 Accepted</option>
+                  <option value="rejected">🔴 Rejected</option>
+                  <option value="on-hold">🟠 On Hold</option>
+                </select>
+                <i class="fas fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- Sort -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">
+                <i class="fas fa-sort mr-2"></i>Sort By
+              </label>
+              <div class="relative">
+                <select id="sort-select" class="appearance-none bg-white border-2 border-gray-200 rounded-xl px-4 py-3.5 pr-10 focus:ring-2 focus:ring-[#8f0000] focus:border-[#8f0000] transition-all shadow-sm text-sm font-medium min-w-[160px]">
+                  <option value="date-desc">📅 Newest First</option>
+                  <option value="date-asc">📅 Oldest First</option>
+                  <option value="name-asc">🔤 Name A-Z</option>
+                  <option value="name-desc">🔤 Name Z-A</option>
+                </select>
+                <i class="fas fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- View Toggle -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">
+                <i class="fas fa-eye mr-2"></i>View
+              </label>
+              <div class="flex bg-gray-100 rounded-xl p-1.5 shadow-sm">
+                <button id="grid-view" class="px-4 py-2.5 rounded-lg transition-all duration-200 flex items-center gap-2 text-sm font-medium hover:bg-white/50">
+                  <i class="fas fa-th-large"></i>
+                  <span class="hidden sm:inline">Grid</span>
+                </button>
+                <button id="list-view" class="px-4 py-2.5 rounded-lg transition-all duration-200 flex items-center gap-2 bg-white shadow-sm text-sm font-medium">
+                  <i class="fas fa-list"></i>
+                  <span class="hidden sm:inline">List</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Applicants Container -->
+      <div id="applicants-container" class="space-y-4">
+        <!-- Applicants will be dynamically inserted here -->
+      </div>
+
+      <!-- Enhanced Empty State -->
+      <div id="empty-state" class="hidden">
+        <div class="glass-card rounded-2xl p-16 text-center">
+          <div class="w-32 h-32 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-users text-gray-400 text-5xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-900 mb-3">
+            No applicants found
+          </h3>
+          <p class="text-gray-500 text-lg mb-6">
+            Try adjusting your search or filter criteria
+          </p>
+          <button class="bg-gradient-to-r from-[#8f0000] to-[#6b0000] text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all">
+            <i class="fas fa-redo mr-2"></i>Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Enhanced Loading State -->
+      <div id="loading-state" class="hidden">
+        <div class="glass-card rounded-2xl p-16 text-center">
+          <div class="inline-block relative">
+            <div class="w-20 h-20 border-4 border-gray-200 border-t-[#8f0000] rounded-full animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <i class="fas fa-user-graduate text-[#8f0000] text-2xl"></i>
+            </div>
+          </div>
+          <p class="mt-6 text-gray-600 text-lg font-medium">Loading applicants...</p>
+          <p class="text-gray-400 text-sm mt-2">Please wait a moment</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Enhanced Applicant Detail Modal -->
+  <div id="applicant-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="glass-card bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+      <!-- Modal Header -->
+      <div class="sticky top-0 bg-gradient-to-r from-[#8f0000] to-[#6b0000] px-8 py-6 border-b border-white/10 z-10">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <button id="back-to-list" class="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-xl transition-all flex items-center justify-center">
+              <i class="fas fa-arrow-left text-white text-lg"></i>
+            </button>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-3" id="modal-title">
+              <i class="fas fa-user-circle"></i>
+              Applicant Details
+            </h2>
+          </div>
+          <button id="close-modal" class="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-xl transition-all flex items-center justify-center">
+            <i class="fas fa-times text-white text-xl"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-8" id="modal-content">
+        <!-- Content will be dynamically inserted -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Badge Template (Hidden) -->
+  <template id="status-badge-template">
+    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold shadow-sm">
+      <span class="status-text"></span>
+    </span>
+  </template>
+
+  <!-- Enhanced List View Applicant Template -->
+  <template id="list-applicant-template">
+    <div role="button" tabindex="0" class="applicant-card glass-card rounded-2xl shadow-lg border border-white/50 hover:shadow-2xl hover:scale-[1.01] transition-all duration-300 cursor-pointer overflow-hidden group">
+      <div class="p-6">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 flex-1 min-w-0">
+            <!-- Avatar with gradient -->
+            <div class="relative flex-shrink-0">
+              <div class="w-16 h-16 bg-gradient-to-br from-[#ca1010] to-[#8f0000] rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <span class="text-white font-bold text-xl applicant-initials"></span>
+              </div>
+              <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-4 border-white"></div>
+            </div>
+            
+            <div class="flex-1 min-w-0">
+              <h3 class="text-lg font-bold text-gray-900 applicant-name mb-1 truncate group-hover:text-[#8f0000] transition-colors"></h3>
+              <div class="flex items-center gap-2 text-sm text-gray-600 mb-2">
+                <i class="fas fa-envelope text-gray-400"></i>
+                <span class="applicant-email truncate"></span>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-gray-500">
+                <i class="fas fa-clock text-gray-400"></i>
+                <span>Applied <span class="applicant-date font-medium"></span></span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-4 flex-shrink-0">
+            <div class="applicant-status-badge"></div>
+            <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center group-hover:bg-[#8f0000] group-hover:text-white transition-all">
+              <i class="fas fa-arrow-right text-lg"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Enhanced Grid View Applicant Template -->
+  <template id="grid-applicant-template">
+    <div role="button" tabindex="0" class="applicant-card glass-card rounded-2xl shadow-lg border border-white/50 hover:shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer overflow-hidden group">
+      <div class="p-6">
+        <div class="text-center">
+          <!-- Avatar with gradient -->
+          <div class="relative inline-block mb-4">
+            <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform mx-auto">
+              <span class="text-white font-bold text-2xl applicant-initials"></span>
+            </div>
+            <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-4 border-white"></div>
+          </div>
+          
+          <h3 class="text-lg font-bold text-gray-900 mb-2 applicant-name group-hover:text-[#8f0000] transition-colors"></h3>
+          
+          <div class="flex items-center justify-center gap-2 text-sm text-gray-600 mb-3">
+            <i class="fas fa-envelope text-gray-400 text-xs"></i>
+            <span class="applicant-email text-xs truncate max-w-full"></span>
+          </div>
+          
+          <div class="applicant-status-badge mb-3"></div>
+          
+          <div class="flex items-center justify-center gap-2 text-xs text-gray-500 pt-3 border-t border-gray-100">
+            <i class="fas fa-calendar text-gray-400"></i>
+            <span class="applicant-date"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- Applicant Detail Screen -->
+  <div id="applicantDetailScreen" class="content-screen hidden">
+    <div class="p-4 sm:p-6 lg:p-8">
+      <div class="max-w-[1600px] mx-auto">
+        <div id="applicant-detail-content" class="space-y-6">
+          <!-- Dynamic content will be inserted here -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .glass-card {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+  
+  .applicant-card {
+    position: relative;
+  }
+  
+  .applicant-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.6s;
+  }
+  
+  .applicant-card:hover::before {
+    left: 100%;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .applicant-card {
+    animation: fadeIn 0.4s ease-out backwards;
+  }
+  
+  .applicant-card:nth-child(1) { animation-delay: 0.05s; }
+  .applicant-card:nth-child(2) { animation-delay: 0.1s; }
+  .applicant-card:nth-child(3) { animation-delay: 0.15s; }
+  .applicant-card:nth-child(4) { animation-delay: 0.2s; }
+  .applicant-card:nth-child(5) { animation-delay: 0.25s; }
+  .applicant-card:nth-child(6) { animation-delay: 0.3s; }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #8f0000, #6b0000);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #a00000, #8f0000);
+    background-clip: padding-box;
+  }
+</style>
+
+<!-- Add SheetJS library for Excel export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+  // Mock applicant data (replace with actual API data)
+  let applicantsData = [
+    {
+      id: 1,
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john.doe@example.com',
+      phone: '+63 912 345 6789',
+      course: 'Bachelor of Science in Computer Science',
+      status: 'pending',
+      applicationDate: '2024-11-01',
+      gpa: 3.8,
+      address: '123 Main St, Batangas City',
+      birthDate: '2002-05-15'
+    },
+    {
+      id: 2,
+      firstName: 'Jane',
+      lastName: 'Smith',
+      email: 'jane.smith@example.com',
+      phone: '+63 918 765 4321',
+      course: 'Bachelor of Science in Information Technology',
+      status: 'accepted',
+      applicationDate: '2024-10-28',
+      gpa: 3.9,
+      address: '456 Oak Ave, Lipa City',
+      birthDate: '2001-12-08'
+    },
+    {
+      id: 3,
+      firstName: 'Michael',
+      lastName: 'Johnson',
+      email: 'michael.johnson@example.com',
+      phone: '+63 915 555 0123',
+      course: 'Bachelor of Science in Business Administration',
+      status: 'rejected',
+      applicationDate: '2024-10-25',
+      gpa: 3.5,
+      address: '789 Pine St, Tanauan City',
+      birthDate: '2002-03-22'
+    },
+    {
+      id: 4,
+      firstName: 'Sarah',
+      lastName: 'Wilson',
+      email: 'sarah.wilson@example.com',
+      phone: '+63 920 111 2233',
+      course: 'Bachelor of Science in Accountancy',
+      status: 'accepted',
+      applicationDate: '2024-11-05',
+      gpa: 3.95,
+      address: '321 Elm St, Batangas City',
+      birthDate: '2001-08-30'
+    },
+    {
+      id: 5,
+      firstName: 'Robert',
+      lastName: 'Brown',
+      email: 'robert.brown@example.com',
+      phone: '+63 917 444 5566',
+      course: 'Bachelor of Science in Computer Science',
+      status: 'on-hold',
+      applicationDate: '2024-10-20',
+      gpa: 3.7,
+      address: '654 Cedar Ave, Lipa City',
+      birthDate: '2002-01-12'
+    },
+    {
+      id: 6,
+      firstName: 'Emily',
+      lastName: 'Davis',
+      email: 'emily.davis@example.com',
+      phone: '+63 919 777 8899',
+      course: 'Bachelor of Science in Information Technology',
+      status: 'pending',
+      applicationDate: '2024-11-08',
+      gpa: 3.85,
+      address: '987 Maple Dr, Tanauan City',
+      birthDate: '2002-09-05'
+    },
+    {
+      id: 7,
+      firstName: 'David',
+      lastName: 'Martinez',
+      email: 'david.martinez@example.com',
+      phone: '+63 916 333 4455',
+      course: 'Bachelor of Science in Business Administration',
+      status: 'accepted',
+      applicationDate: '2024-10-30',
+      gpa: 3.6,
+      address: '147 Oak St, Batangas City',
+      birthDate: '2001-11-18'
+    },
+    {
+      id: 8,
+      firstName: 'Lisa',
+      lastName: 'Anderson',
+      email: 'lisa.anderson@example.com',
+      phone: '+63 921 666 7788',
+      course: 'Bachelor of Science in Accountancy',
+      status: 'rejected',
+      applicationDate: '2024-10-15',
+      gpa: 3.4,
+      address: '258 Birch Ln, Lipa City',
+      birthDate: '2002-07-25'
+    }
+  ];
+  
+  let filteredApplicants = [...applicantsData];
+
+  // Excel Export Function
+  window.exportApplicantExcel = function() {
+    const button = event.target.closest('button');
+    const originalHTML = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+    button.disabled = true;
+    
+    try {
+      // Create a new workbook
+      const wb = XLSX.utils.book_new();
+      
+      // Define the column headers
+      const headers = [
+        'ID',
+        'First Name', 
+        'Last Name',
+        'Full Name',
+        'Email',
+        'Phone',
+        'Course',
+        'GPA',
+        'Application Date',
+        'Birth Date',
+        'Address',
+        'Status'
+      ];
+      
+      // Group applicants by status
+      const statusGroups = {
+        'pending': filteredApplicants.filter(a => a.status === 'pending'),
+        'accepted': filteredApplicants.filter(a => a.status === 'accepted'),
+        'rejected': filteredApplicants.filter(a => a.status === 'rejected'),
+        'on-hold': filteredApplicants.filter(a => a.status === 'on-hold')
+      };
+      
+      // Create a summary sheet
+      const summaryData = [
+        ['Application Status Summary', '', '', ''],
+        ['Generated on:', new Date().toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }), '', ''],
+        ['', '', '', ''],
+        ['Status', 'Count', 'Percentage', 'Average GPA'],
+        ...Object.entries(statusGroups).map(([status, applicants]) => {
+          const count = applicants.length;
+          const percentage = ((count / filteredApplicants.length) * 100).toFixed(1) + '%';
+          const avgGPA = count > 0 ? (applicants.reduce((sum, a) => sum + a.gpa, 0) / count).toFixed(2) : 'N/A';
+          return [
+            status.charAt(0).toUpperCase() + status.slice(1),
+            count,
+            percentage,
+            avgGPA
+          ];
+        }),
+        ['', '', '', ''],
+        ['Total Applicants', filteredApplicants.length, '100%', 
+         (filteredApplicants.reduce((sum, a) => sum + a.gpa, 0) / filteredApplicants.length).toFixed(2)]
+      ];
+      
+      const summaryWS = XLSX.utils.aoa_to_sheet(summaryData);
+      
+      // Style the summary sheet
+      summaryWS['!cols'] = [
+        { wch: 20 }, { wch: 15 }, { wch: 12 }, { wch: 12 }
+      ];
+      
+      XLSX.utils.book_append_sheet(wb, summaryWS, 'Summary');
+      
+      // Create sheets for each status
+      Object.entries(statusGroups).forEach(([status, applicants]) => {
+        if (applicants.length === 0) return; // Skip empty status groups
+        
+        // Prepare data for this status
+        const statusData = applicants.map(applicant => [
+          applicant.id,
+          applicant.firstName,
+          applicant.lastName,
+          `${applicant.firstName} ${applicant.lastName}`,
+          applicant.email,
+          applicant.phone || 'N/A',
+          applicant.course,
+          applicant.gpa,
+          new Date(applicant.applicationDate).toLocaleDateString('en-US'),
+          new Date(applicant.birthDate).toLocaleDateString('en-US'),
+          applicant.address || 'N/A',
+          applicant.status.charAt(0).toUpperCase() + applicant.status.slice(1)
+        ]);
+        
+        // Create worksheet data with headers
+        const wsData = [headers, ...statusData];
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        
+        // Set column widths
+        ws['!cols'] = [
+          { wch: 8 },   // ID
+          { wch: 15 },  // First Name
+          { wch: 15 },  // Last Name
+          { wch: 25 },  // Full Name
+          { wch: 30 },  // Email
+          { wch: 18 },  // Phone
+          { wch: 35 },  // Course
+          { wch: 8 },   // GPA
+          { wch: 15 },  // Application Date
+          { wch: 15 },  // Birth Date
+          { wch: 30 },  // Address
+          { wch: 12 }   // Status
+        ];
+        
+        // Add the sheet to workbook with capitalized status name
+        const sheetName = status.charAt(0).toUpperCase() + status.slice(1);
+        XLSX.utils.book_append_sheet(wb, ws, `${sheetName} (${applicants.length})`);
+      });
+      
+      // Create an "All Applicants" sheet
+      const allData = filteredApplicants.map(applicant => [
+        applicant.id,
+        applicant.firstName,
+        applicant.lastName,
+        `${applicant.firstName} ${applicant.lastName}`,
+        applicant.email,
+        applicant.phone || 'N/A',
+        applicant.course,
+        applicant.gpa,
+        new Date(applicant.applicationDate).toLocaleDateString('en-US'),
+        new Date(applicant.birthDate).toLocaleDateString('en-US'),
+        applicant.address || 'N/A',
+        applicant.status.charAt(0).toUpperCase() + applicant.status.slice(1)
+      ]);
+      
+      const allWsData = [headers, ...allData];
+      const allWS = XLSX.utils.aoa_to_sheet(allWsData);
+      
+      // Set column widths for all applicants sheet
+      allWS['!cols'] = [
+        { wch: 8 },   // ID
+        { wch: 15 },  // First Name
+        { wch: 15 },  // Last Name
+        { wch: 25 },  // Full Name
+        { wch: 30 },  // Email
+        { wch: 18 },  // Phone
+        { wch: 35 },  // Course
+        { wch: 8 },   // GPA
+        { wch: 15 },  // Application Date
+        { wch: 15 },  // Birth Date
+        { wch: 30 },  // Address
+        { wch: 12 }   // Status
+      ];
+      
+      XLSX.utils.book_append_sheet(wb, allWS, `All Applicants (${filteredApplicants.length})`);
+      
+      // Generate filename with current date
+      const filename = `Applicants_${new Date().toISOString().split('T')[0]}.xlsx`;
+      
+      // Write and download the file
+      XLSX.writeFile(wb, filename);
+      
+      console.log('Excel file exported successfully');
+      
+    } catch (error) {
+      console.error('Error exporting Excel:', error);
+      alert('Failed to export Excel file. Please try again.');
+    } finally {
+      button.innerHTML = originalHTML;
+      button.disabled = false;
+    }
+  };
+
+  // Initialize on load
+  document.addEventListener('DOMContentLoaded', function() {
+    console.log('Admission screen loaded');
+    
+    // Update applicant count
+    document.getElementById('applicant-count').textContent = applicantsData.length;
+    
+    // Add back button functionality
+    const backButton = document.getElementById('back-to-list');
+    const closeButton = document.getElementById('close-modal');
+    const modal = document.getElementById('applicant-modal');
+    
+    if (backButton) {
+      backButton.addEventListener('click', function() {
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+      });
+    }
+    
+    if (closeButton) {
+      closeButton.addEventListener('click', function() {
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+      });
+    }
+    
+    // Close modal when clicking outside
+    if (modal) {
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+        }
+      });
+    }
+    
+    // Add reset filters functionality
+    const emptyState = document.getElementById('empty-state');
+    if (emptyState) {
+      const resetBtn = emptyState.querySelector('button');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+          document.getElementById('search-input').value = '';
+          document.getElementById('status-filter').value = '';
+          document.getElementById('sort-select').value = 'date-desc';
+          // Trigger filter/search update
+          const searchEvent = new Event('input', { bubbles: true });
+          document.getElementById('search-input').dispatchEvent(searchEvent);
+        });
+      }
+    }
+    
+    // Add click handlers for applicant cards (mock functionality)
+    document.addEventListener('click', function(e) {
+      const applicantCard = e.target.closest('.applicant-card');
+      if (applicantCard && modal) {
+        // Show modal with applicant details
+        modal.classList.remove('hidden');
+        
+        // You can add logic here to populate modal with actual applicant data
+        const modalContent = document.getElementById('modal-content');
+        if (modalContent) {
+          modalContent.innerHTML = `
+            <div class="space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-gray-50 rounded-xl p-4">
+                  <h3 class="font-semibold text-gray-700 mb-2">Personal Info</h3>
+                  <div class="space-y-2 text-sm">
+                    <p><span class="font-medium">Age:</span> 21</p>
+                    <p><span class="font-medium">Gender:</span> Female</p>
+                    <p><span class="font-medium">Civil Status:</span> Single</p>
+                  </div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4">
+                  <h3 class="font-semibold text-gray-700 mb-2">Contact</h3>
+                  <div class="space-y-2 text-sm">
+                    <p><span class="font-medium">Mobile:</span> 09123456789</p>
+                    <p><span class="font-medium">Email:</span> applicant@email.com</p>
+                  </div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-4">
+                  <h3 class="font-semibold text-gray-700 mb-2">Education</h3>
+                  <div class="space-y-2 text-sm">
+                    <p><span class="font-medium">School:</span> Previous School</p>
+                    <p><span class="font-medium">Year:</span> 2024</p>
+                  </div>
+                </div>
+              </div>
+              <div class="bg-red-50 rounded-xl p-4">
+                <h3 class="font-semibold text-red-700 mb-2 flex items-center gap-2">
+                  <i class="fas fa-sticky-note"></i>
+                  Review Notes
+                </h3>
+                <p class="text-sm text-gray-700">System notes and comments about this applicant...</p>
+              </div>
+            </div>
+          `;
+        }
+      }
+    });
+  });
+</script>

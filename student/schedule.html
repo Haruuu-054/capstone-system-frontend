@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Portal - Schedule</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Extend Tailwind with university colors -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#8f0000", // Maroon
+              secondary: "#FFD700", // Gold
+              grayuni: "#6B7280", // Neutral Gray
+              light: "#ffffff", // White
+            },
+            animation: {
+              "fade-in": "fadeIn 0.6s ease-out forwards",
+              "slide-up": "slideUp 0.8s ease-out forwards",
+              "pulse-soft": "pulseSoft 2s ease-in-out infinite",
+            },
+            keyframes: {
+              fadeIn: {
+                "0%": { opacity: "0", transform: "translateY(20px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              slideUp: {
+                "0%": { opacity: "0", transform: "translateY(40px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              pulseSoft: {
+                "0%, 100%": { transform: "scale(1)" },
+                "50%": { transform: "scale(1.05)" },
+              },
+            },
+            screens: {
+              xs: "475px",
+            },
+          },
+        },
+      };
+    </script>
+
+    <link href="./output.css" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- jsPDF Libraries for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- Student Data Fetcher -->
+    <script type="module" src="fetch.js" defer></script>
+    <script type="module" src="schedule.js" defer></script>
+
+    <style>
+      body {
+        background: #f8f9fa;
+        min-height: 100vh;
+      }
+
+      .sidebar-gradient {
+        background: linear-gradient(180deg, #8f0000 0%, #7a0000 100%);
+      }
+
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+
+      .card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+      }
+
+      .progress-bar {
+        background: linear-gradient(90deg, #8f0000, #b30000);
+        transition: width 0.6s ease;
+      }
+
+      .mobile-menu {
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .mobile-menu.active {
+        transform: translateX(0);
+      }
+
+      @media (max-width: 767px) {
+        .mobile-menu {
+          width: 280px;
+          max-width: 85vw;
+          height: 100vh;
+          height: 100dvh;
+          overflow-y: auto;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .mobile-menu {
+          transform: translateX(0) !important;
+          position: relative;
+          overflow-y: hidden;
+        }
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 15;
+      }
+
+      .overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-weight: 600;
+        font-size: 0.875rem;
+      }
+
+      .stat-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e5e7eb;
+      }
+
+      .stat-icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+      }
+
+      .activity-item {
+        transition: all 0.3s ease;
+      }
+
+      .activity-item:hover {
+        background-color: #f9fafb;
+      }
+
+      .class-item {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .class-item:hover {
+        border-color: #8f0000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      /* Enhanced Schedule Card Styles */
+
+      .subject-card {
+        background: white;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        border: 1px solid #f3f4f6;
+        transition: all 0.3s ease;
+      }
+
+      .subject-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(143, 0, 0, 0.15);
+      }
+
+      /* Header Section */
+      .subject-header {
+        background: linear-gradient(135deg, #8f0000 0%, #6d0000 100%);
+        color: white;
+        padding: 2rem;
+        position: relative;
+      }
+
+      .subject-header::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #ffd700, #ffa500);
+      }
+
+      .subject-code {
+        font-weight: 800;
+        font-size: 1.75rem;
+        margin-bottom: 0.75rem;
+        letter-spacing: 0.5px;
+      }
+
+      .subject-name {
+        font-weight: 500;
+        font-size: 1rem;
+        opacity: 0.95;
+        line-height: 1.5;
+      }
+
+      .units-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: white;
+        margin-top: 1rem;
+      }
+
+      /* Details Section */
+      .subject-details {
+        padding: 2rem;
+      }
+
+      .detail-item {
+        margin-bottom: 2rem;
+      }
+
+      .detail-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .detail-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .detail-icon-wrapper {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.75rem;
+        background: rgba(143, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .detail-icon {
+        color: #8f0000;
+        font-size: 1.125rem;
+      }
+
+      .detail-label {
+        font-size: 0.75rem;
+        color: #6b7280;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* Schedule Grid */
+      .schedule-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      .schedule-day {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+        border: 1px solid #e5e7eb;
+        border-radius: 1rem;
+        padding: 1rem 1.25rem;
+        transition: all 0.3s ease;
+      }
+
+      .schedule-day:hover {
+        border-color: #8f0000;
+        box-shadow: 0 4px 12px rgba(143, 0, 0, 0.1);
+        transform: translateX(4px);
+      }
+
+      .day-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .day-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: #8f0000;
+        flex-shrink: 0;
+      }
+
+      .day-name {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: #1f2937;
+      }
+
+      .time-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .time-icon {
+        color: #8f0000;
+        font-size: 0.875rem;
+      }
+
+      .day-time {
+        font-size: 0.875rem;
+        color: #4b5563;
+        font-weight: 600;
+      }
+
+      /* Room and Instructor Info */
+      .info-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+        background: #f9fafb;
+        border-radius: 1rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .info-box:last-child {
+        margin-bottom: 0;
+      }
+
+      .info-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .info-icon-wrapper {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.75rem;
+        background: rgba(143, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .info-icon {
+        color: #8f0000;
+        font-size: 1rem;
+      }
+
+      .info-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #6b7280;
+      }
+
+      .info-value {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: #8f0000;
+        background: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.75rem;
+      }
+
+      .info-value.tba {
+        color: #9ca3af;
+        font-style: italic;
+        font-weight: 500;
+      }
+
+      /* Responsive Design */
+      @media (min-width: 768px) {
+        .schedule-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1rem;
+        }
+      }
+
+      @media (min-width: 1280px) {
+        .subject-card {
+          display: flex;
+          flex-direction: row;
+        }
+
+        .subject-header {
+          width: 40%;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          padding: 2.5rem;
+        }
+
+        .subject-details {
+          width: 60%;
+          padding: 2.5rem;
+        }
+
+        .schedule-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Loading State */
+      .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5rem 2rem;
+      }
+
+      .loading-icon-wrapper {
+        width: 6rem;
+        height: 6rem;
+        border-radius: 2rem;
+        background: linear-gradient(135deg, #8f0000 0%, #6d0000 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(143, 0, 0, 0.3);
+      }
+
+      .loading-icon {
+        font-size: 3rem;
+        color: white;
+      }
+
+      .loading-text {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.75rem;
+      }
+
+      .loading-subtext {
+        font-size: 1rem;
+        color: #6b7280;
+      }
+
+      /* Student info header styles */
+      .student-info-header {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e5e7eb;
+        margin-bottom: 1.5rem;
+      }
+
+      .student-id-badge {
+        background: #8f0000;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-block;
+        margin-bottom: 1rem;
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased">
+    <!-- Overlay for mobile menu -->
+    <div id="overlay" class="overlay md:hidden"></div>
+
+    <div class="flex min-h-screen">
+      <!-- Sidebar -->
+      <aside
+        class="mobile-menu fixed md:sticky top-0 left-0 h-screen sidebar-gradient text-white w-64 flex-shrink-0 shadow-2xl z-20 flex flex-col"
+      >
+        <!-- Logo/Brand Section -->
+        <div class="p-6 border-b border-white/20">
+          <button
+            id="closeMenu"
+            class="md:hidden absolute top-4 right-4 text-white/80 hover:text-white transition-colors"
+            aria-label="Close menu"
+          >
+            <i class="fas fa-times text-xl"></i>
+          </button>
+
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm"
+            >
+              <i class="fas fa-graduation-cap text-2xl"></i>
+            </div>
+            <div>
+              <h1 class="font-bold text-lg">Student Portal</h1>
+              <p class="text-xs text-white/70">GRADES</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Info in Sidebar -->
+        <div class="px-6 py-4 border-b border-white/20">
+          <p class="text-xs text-white/70 mb-1">Student ID</p>
+          <p class="font-bold text-sm student-id"></p>
+          <p class="text-xs text-white/70 mt-2">Name</p>
+          <p class="font-bold text-sm student-name"></p>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-6 space-y-2">
+          <a
+            href="./dashboard.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-home w-5"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <a
+            href="./grades.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-chart-line w-5"></i>
+            <span>My Grades</span>
+          </a>
+
+          <a
+            href="./payment.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-credit-card w-5"></i>
+            <span>Payments</span>
+          </a>
+
+          <a
+            href="./schedule.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-white/20 backdrop-blur-sm text-white font-semibold transition-all hover:bg-white/30"
+          >
+            <i class="fas fa-calendar w-5"></i>
+            <span>Schedule</span>
+          </a>
+
+          <a
+            href="./enrolment.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-file-alt w-5"></i>
+            <span>Enrollment</span>
+          </a>
+
+          <a
+            href="./profile.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-all"
+          >
+            <i class="fas fa-user w-5"></i>
+            <span>Profile</span>
+          </a>
+        </nav>
+
+        <!-- Logout Button -->
+        <div class="p-4 border-t border-white/20">
+          <a
+            href="/index.html"
+            class="flex items-center space-x-3 px-4 py-3 rounded-lg text-white/80 hover:bg-red-600/30 hover:text-white transition-all"
+          >
+            <i class="fas fa-sign-out-alt w-5"></i>
+            <span>Logout</span>
+          </a>
+        </div>
+
+        <div
+          class="p-4 text-xs text-white/50 text-center border-t border-white/20"
+        >
+          © 2024 University Portal
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 overflow-x-hidden">
+        <!-- Header -->
+        <header
+          class="bg-white shadow-sm sticky top-0 z-10 border-b border-gray-200"
+        >
+          <div class="px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-4">
+                <button
+                  id="mobileMenuButton"
+                  class="md:hidden text-gray-600 hover:text-gray-900"
+                  aria-label="Open menu"
+                >
+                  <i class="fas fa-bars text-2xl"></i>
+                </button>
+                <div>
+                  <h2 class="text-xl sm:text-2xl font-bold text-gray-900">
+                    Class Schedule
+                  </h2>
+                  <p class="text-sm text-gray-600">
+                    View your weekly class schedule
+                  </p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  id="exportPdfBtn"
+                  class="hidden sm:flex text-sm font-semibold text-primary hover:text-white hover:bg-primary transition-all bg-primary/10 px-4 py-2 rounded-lg items-center gap-2"
+                >
+                  <i class="fas fa-download"></i>
+                  <span>Export PDF</span>
+                </button>
+                <button
+                  id="exportPdfBtnMobile"
+                  class="sm:hidden text-primary hover:text-white hover:bg-primary transition-all bg-primary/10 w-10 h-10 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-download"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="p-4 sm:p-6 lg:p-8">
+          <!-- Student Info Header -->
+          <div class="student-info-header">
+            <div class="student-id-badge" id="student-id"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p class="text-sm text-gray-600">Name</p>
+                <p class="font-bold text-lg" id="student-name"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schedule Cards Container -->
+          <div
+            id="scheduleTableBody"
+            class="grid grid-cols-1 xl:grid-cols-2 gap-6"
+          >
+            <!-- Loading State -->
+            <div class="col-span-full py-20 px-4 text-center">
+              <i class="fas fa-spinner fa-spin text-5xl text-primary mb-4"></i>
+              <p class="text-gray-600 font-medium text-lg">
+                Loading your schedule...
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // Mobile menu functionality
+      const mobileMenuButton = document.getElementById("mobileMenuButton");
+      const closeMenu = document.getElementById("closeMenu");
+      const mobileMenu = document.querySelector(".mobile-menu");
+      const overlay = document.getElementById("overlay");
+
+      function toggleMenu() {
+        mobileMenu.classList.toggle("active");
+        overlay.classList.toggle("active");
+
+        // Prevent body scroll when menu is open on mobile
+        if (window.innerWidth < 768) {
+          document.body.style.overflow = mobileMenu.classList.contains("active")
+            ? "hidden"
+            : "auto";
+        }
+      }
+
+      function closeMenuHandler() {
+        mobileMenu.classList.remove("active");
+        overlay.classList.remove("active");
+        document.body.style.overflow = "auto";
+      }
+
+      mobileMenuButton?.addEventListener("click", toggleMenu);
+      closeMenu?.addEventListener("click", closeMenuHandler);
+      overlay?.addEventListener("click", closeMenuHandler);
+
+      // Close menu when clicking on menu links
+      const menuLinks = document.querySelectorAll("nav a");
+      menuLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth < 768) {
+            closeMenuHandler();
+          }
+        });
+      });
+
+      // Handle window resize
+      window.addEventListener("resize", () => {
+        if (window.innerWidth >= 768) {
+          document.body.style.overflow = "auto";
+          mobileMenu.classList.remove("active");
+          overlay.classList.remove("active");
+        }
+      });
+
+      // Add stagger animation to cards
+      const cards = document.querySelectorAll(".card-hover");
+      cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+      });
+
+      // Update today's date display
+      const today = new Date();
+      const options = {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      };
+      document.querySelectorAll(".today-date").forEach((el) => {
+        el.textContent = today.toLocaleDateString("en-US", options);
+      });
+
+      // Sample data for demonstration - replace with actual data from your backend
+      const sampleScheduleData = [
+        {
+          code: "GE106",
+          name: "THE CONTEMPORARY WORLD",
+          instructor: "Dr. Jennifer Wilson",
+          schedule: [
+            { day: "Monday", time: "8:00 AM - 9:30 AM" },
+            { day: "Wednesday", time: "8:00 AM - 9:30 AM" },
+          ],
+          room: "Room 801",
+          units: "3 Units",
+          status: "active",
+        },
+        {
+          code: "PRED112",
+          name: "FOUNDATION OF SPECIAL AND INCLUSIVE EDUCATION",
+          instructor: "Prof. Michael Roberts",
+          schedule: [
+            { day: "Tuesday", time: "9:30 AM - 11:00 AM" },
+            { day: "Thursday", time: "9:30 AM - 11:00 AM" },
+          ],
+          room: "Room 415",
+          units: "3 Units",
+          status: "active",
+        },
+        {
+          code: "PRED115A1",
+          name: "ASSESSMENT IN LEARNING 1",
+          instructor: "Dr. Sarah Johnson",
+          schedule: [
+            { day: "Monday", time: "1:00 PM - 2:30 PM" },
+            { day: "Wednesday", time: "1:00 PM - 2:30 PM" },
+          ],
+          room: "Room 302",
+          units: "3 Units",
+          status: "active",
+        },
+        {
+          code: "SSC116A",
+          name: "PHILIPPINE INDIGENOUS COMMUNITIES",
+          instructor: "Prof. David Martinez",
+          schedule: [
+            { day: "Tuesday", time: "2:30 PM - 4:00 PM" },
+            { day: "Thursday", time: "2:30 PM - 4:00 PM" },
+          ],
+          room: "Room 210",
+          units: "3 Units",
+          status: "active",
+        },
+      ];
+
+      // Function to render the schedule cards
+      function renderScheduleCards(data) {
+        const container = document.getElementById("scheduleTableBody");
+
+        // Clear loading state
+        container.innerHTML = "";
+
+        // Add cards for each subject
+        data.forEach((subject) => {
+          const card = document.createElement("div");
+          card.className = "subject-card card-hover";
+
+          card.innerHTML = `
+            <div class="subject-header">
+              <div class="subject-code">${subject.code}</div>
+              <div class="subject-name">${subject.name}</div>
+              <div class="units-badge">${subject.units}</div>
+            </div>
+            <div class="subject-details">
+              <div class="detail-item">
+                <div class="detail-icon">
+                  <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="detail-content">
+                  <div class="detail-label">Instructor</div>
+                  <div class="detail-value">${subject.instructor}</div>
+                </div>
+              </div>
+              
+              <div class="detail-item">
+                <div class="detail-icon">
+                  <i class="fas fa-clock"></i>
+                </div>
+                <div class="detail-content">
+                  <div class="detail-label">Class Schedule</div>
+                  <div class="schedule-grid">
+                    ${subject.schedule
+                      .map(
+                        (session) => `
+                      <div class="schedule-day">
+                        <div class="day-name">${session.day}</div>
+                        <div class="day-time">${session.time}</div>
+                      </div>
+                    `
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              </div>
+              
+              <div class="detail-item">
+                <div class="detail-icon">
+                  <i class="fas fa-door-open"></i>
+                </div>
+                <div class="detail-content">
+                  <div class="detail-label">Room</div>
+                  <div class="detail-value">${subject.room}</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+      }
+
+      // Simulate data loading - replace with actual data fetching
+      setTimeout(() => {
+        renderScheduleCards(sampleScheduleData);
+      }, 1500);
+
+      // PDF Export functionality
+      function exportScheduleToPDF() {
+        // Check if jsPDF is loaded
+        if (typeof window.jspdf === "undefined") {
+          alert("PDF library is still loading. Please try again in a moment.");
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Get student info
+        const studentId =
+          document.querySelector(".student-id")?.textContent || "N/A";
+        const studentName =
+          document.querySelector(".student-name")?.textContent || "N/A";
+
+        // Add header with university branding
+        doc.setFontSize(22);
+        doc.setTextColor(143, 0, 0); // Maroon color
+        doc.setFont(undefined, "bold");
+        doc.text("Class Schedule", 105, 20, { align: "center" });
+
+        // Add a line separator
+        doc.setDrawColor(143, 0, 0);
+        doc.setLineWidth(0.5);
+        doc.line(20, 25, 190, 25);
+
+        // Add student info
+        doc.setFontSize(11);
+        doc.setTextColor(0, 0, 0);
+        doc.setFont(undefined, "normal");
+        doc.text(`Student ID: ${studentId}`, 20, 35);
+        doc.text(`Name: ${studentName}`, 20, 41);
+        doc.text(
+          `Generated: ${new Date().toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })}`,
+          20,
+          47
+        );
+
+        // Prepare table data
+        const tableData = sampleScheduleData.map((subject) => [
+          subject.code,
+          subject.name,
+          subject.instructor,
+          subject.schedule.map((s) => s.day).join(", "),
+          subject.schedule.map((s) => s.time).join(", "),
+          subject.room,
+          subject.units,
+        ]);
+
+        // Generate table with autoTable
+        doc.autoTable({
+          head: [
+            [
+              "Code",
+              "Course Name",
+              "Instructor",
+              "Days",
+              "Time",
+              "Room",
+              "Units",
+            ],
+          ],
+          body: tableData,
+          startY: 55,
+          theme: "striped",
+          headStyles: {
+            fillColor: [143, 0, 0], // Maroon color
+            textColor: [255, 255, 255],
+            fontStyle: "bold",
+            fontSize: 10,
+            halign: "left",
+          },
+          styles: {
+            fontSize: 9,
+            cellPadding: 5,
+            lineColor: [200, 200, 200],
+            lineWidth: 0.1,
+          },
+          alternateRowStyles: {
+            fillColor: [248, 249, 250],
+          },
+          columnStyles: {
+            0: { cellWidth: 18 }, // Code
+            1: { cellWidth: 40 }, // Course Name
+            2: { cellWidth: 28 }, // Instructor
+            3: { cellWidth: 22 }, // Days
+            4: { cellWidth: 25 }, // Time
+            5: { cellWidth: 18 }, // Room
+            6: { cellWidth: 15 }, // Units
+          },
+          margin: { top: 55, left: 15, right: 15 },
+        });
+
+        // Add footer
+        const pageCount = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+          doc.setPage(i);
+          doc.setFontSize(8);
+          doc.setTextColor(128, 128, 128);
+          doc.text(
+            `Page ${i} of ${pageCount}`,
+            doc.internal.pageSize.getWidth() / 2,
+            doc.internal.pageSize.getHeight() - 10,
+            { align: "center" }
+          );
+          doc.text(
+            "© 2024 University Portal",
+            20,
+            doc.internal.pageSize.getHeight() - 10
+          );
+        }
+
+        // Save the PDF with timestamp
+        const timestamp = new Date().getTime();
+        const fileName = `schedule_${studentId.replace(
+          /[^a-zA-Z0-9]/g,
+          "_"
+        )}_${timestamp}.pdf`;
+        doc.save(fileName);
+      }
+      // Update student info in main content area
+      document.addEventListener("DOMContentLoaded", () => {
+        const sidebarId = document.querySelector(".student-id")?.textContent;
+        const sidebarName =
+          document.querySelector(".student-name")?.textContent;
+
+        if (sidebarId)
+          document.getElementById("student-id").textContent = sidebarId;
+        if (sidebarName)
+          document.getElementById("student-name").textContent = sidebarName;
+      });
+      // Add event listeners for both desktop and mobile export buttons
+      document
+        .getElementById("exportPdfBtn")
+        ?.addEventListener("click", exportScheduleToPDF);
+      document
+        .getElementById("exportPdfBtnMobile")
+        ?.addEventListener("click", exportScheduleToPDF);
+    </script>
+  </body>
+</html>

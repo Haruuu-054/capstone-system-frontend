@@ -1,0 +1,502 @@
+<div id="enrolleesListScreen" class="content-screen p-4 sm:p-8 bg-gray-50 hidden">
+
+  <!-- Page Header -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button id="backToEnrollmentBtn" class="w-10 h-10 bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center justify-center transition-all">
+          <i class="fas fa-arrow-left text-gray-600"></i>
+        </button>
+        <div class="w-14 h-14 bg-gradient-to-br from-[#8f0000] to-[#6b0000] rounded-xl flex items-center justify-center">
+          <i class="fas fa-users text-white text-2xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-gray-800">Enrolled Students</h1>
+          <p class="text-sm text-gray-600">View and manage student enrollments</p>
+        </div>
+      </div>
+      <!-- Semester Info Badge -->
+      <div id="enrolleesSemesterBadge" class="hidden">
+        <div class="flex items-center gap-2 bg-gradient-to-r from-[#8f0000] to-[#6b0000] text-white px-4 py-2 rounded-lg shadow-md">
+          <i class="fas fa-calendar-alt"></i>
+          <div class="text-xs font-semibold">
+            <div id="enrolleesSemesterName">Loading...</div>
+            <div id="enrolleesSchoolYear" class="text-[10px] opacity-90">Loading...</div>
+          </div>
+          <button onclick="enrolleesManager.refreshData()" class="ml-2 hover:bg-white/20 rounded p-1 transition-colors" title="Refresh data">
+            <i class="fas fa-sync-alt text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <!-- Total Enrolled Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-600 mb-1">Total Enrolled</p>
+          <p id="totalEnrolled" class="text-3xl font-bold text-gray-800">
+            <i class="fas fa-spinner fa-spin text-gray-400"></i>
+          </p>
+        </div>
+        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+          <i class="fas fa-check-circle text-green-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Enrollments Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-600 mb-1">Pending Enrollments</p>
+          <p id="pendingEnrollments" class="text-3xl font-bold text-gray-800">
+            <i class="fas fa-spinner fa-spin text-gray-400"></i>
+          </p>
+        </div>
+        <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center">
+          <i class="fas fa-clock text-amber-600 text-2xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <div class="flex flex-col md:flex-row gap-4">
+      <div class="flex-1">
+        <label for="enrolleesSearchInput" class="block text-sm font-medium text-gray-700 mb-2">
+          <i class="fas fa-search text-gray-400 mr-2"></i>Search Students
+        </label>
+        <input 
+          type="text" 
+          id="enrolleesSearchInput" 
+          placeholder="Search by ID, name, or program..."
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8f0000] focus:border-[#8f0000]"
+        />
+      </div>
+      <div class="w-full md:w-64">
+        <label for="enrolleesProgramFilter" class="block text-sm font-medium text-gray-700 mb-2">
+          <i class="fas fa-filter text-gray-400 mr-2"></i>Filter by Status
+        </label>
+        <select 
+          id="enrolleesProgramFilter" 
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8f0000] focus:border-[#8f0000]"
+        >
+          <option value="">All Status</option>
+          <option value="Enrolled">Enrolled</option>
+          <option value="Pending">Pending</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Students Table -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="p-6 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-gray-800">Student List</h2>
+        <div class="text-sm text-gray-600">
+          Showing <span id="showingCount">0</span> of <span id="totalCount">0</span> students
+        </div>
+      </div>
+    </div>
+    
+    <div class="overflow-x-auto">
+      <table class="w-full">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr class="text-left text-sm font-semibold text-gray-700">
+            <th class="px-6 py-4">Student ID</th>
+            <th class="px-6 py-4">Full Name</th>
+            <th class="px-6 py-4">Program</th>
+            <th class="px-6 py-4">Year Level</th>
+            <th class="px-6 py-4">Status</th>
+            <th class="px-6 py-4">Enrollment Date</th>
+          </tr>
+        </thead>
+        <tbody id="enrolleesStudentTable" class="divide-y divide-gray-200">
+          <!-- Table rows will be populated here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Enrollees Manager - Handles enrollment list with dynamic semester
+window.enrolleesManager = {
+  config: {
+    apiBaseUrl: 'https://eucpaynroll-2.onrender.com',
+    semesterId: null,
+    activeSemester: null
+  },
+  
+  state: {
+    allStudents: [],
+    filteredStudents: [],
+    isLoading: false
+  },
+
+  /**
+   * Fetch active semester
+   */
+  async fetchActiveSemester() {
+    try {
+      const response = await fetch(`${this.config.apiBaseUrl}/api/semesters/active`);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const payload = await response.json();
+      
+      if (payload && payload.success && payload.data) {
+        this.config.activeSemester = payload.data;
+        this.config.semesterId = payload.data.semester_id;
+        console.log('Active semester loaded for enrollees:', this.config.activeSemester);
+        this.renderSemesterInfo();
+        return this.config.activeSemester;
+      } else {
+        console.warn('Invalid response format from active semester API');
+        return null;
+      }
+    } catch (error) {
+      console.error("Error fetching active semester:", error);
+      // Fallback to a default semester if API fails
+      console.warn("Using fallback semester ID: 5");
+      this.config.semesterId = 5;
+      return null;
+    }
+  },
+
+  /**
+   * Render semester info badge
+   */
+  renderSemesterInfo() {
+    if (!this.config.activeSemester) return;
+    
+    const badge = document.getElementById('enrolleesSemesterBadge');
+    const semesterName = document.getElementById('enrolleesSemesterName');
+    const schoolYear = document.getElementById('enrolleesSchoolYear');
+    
+    if (badge) badge.classList.remove('hidden');
+    if (semesterName) semesterName.textContent = this.config.activeSemester.semester_name;
+    if (schoolYear) schoolYear.textContent = this.config.activeSemester.school_year;
+  },
+
+  /**
+   * Load enrollment data
+   */
+  async loadEnrollmentData() {
+    if (this.state.isLoading) return;
+    this.state.isLoading = true;
+
+    try {
+      // Ensure we have semester ID
+      if (!this.config.semesterId) {
+        await this.fetchActiveSemester();
+      }
+
+      // Show loading state
+      this.showLoading();
+
+      // Fetch enrolled count for active semester
+      const enrolledRes = await fetch(
+        `${this.config.apiBaseUrl}/api/enrollment-counts?semesterId=${this.config.semesterId}`
+      );
+      const enrolledData = await enrolledRes.json();
+
+      // Fetch pending count for active semester
+      const pendingRes = await fetch(
+        `${this.config.apiBaseUrl}/api/enrollment-pending?semesterId=${this.config.semesterId}`
+      );
+      const pendingData = await pendingRes.json();
+
+      // Update count displays
+      const enrolledEl = document.getElementById('totalEnrolled');
+      const pendingEl = document.getElementById('pendingEnrollments');
+
+      if (enrolledEl) {
+        enrolledEl.textContent = enrolledData.count ?? "0";
+      }
+
+      if (pendingEl) {
+        pendingEl.textContent = pendingData.count ?? "0";
+      }
+
+      // Fetch students list for active semester
+      const statusRes = await fetch(
+        `${this.config.apiBaseUrl}/api/enrollment-status?semesterId=${this.config.semesterId}`
+      );
+      const statusData = await statusRes.json();
+      
+      this.state.allStudents = statusData.data || [];
+      this.state.filteredStudents = [...this.state.allStudents];
+
+      console.log(`Loaded ${this.state.allStudents.length} students for semester ${this.config.semesterId}`);
+
+      // Setup filters
+      this.setupFilters();
+
+      // Render table
+      if (this.state.allStudents.length === 0) {
+        this.showEmptyState();
+      } else {
+        this.renderTable(this.state.filteredStudents);
+      }
+    } catch (error) {
+      console.error("Error loading enrollment data:", error);
+      this.showError("Failed to load enrollment data. Please check your connection and try again.");
+    } finally {
+      this.state.isLoading = false;
+    }
+  },
+
+  /**
+   * Show loading state
+   */
+  showLoading() {
+    const tbody = document.getElementById('enrolleesStudentTable');
+    if (!tbody) return;
+    
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="px-6 py-12 text-center">
+          <div class="flex flex-col items-center justify-center">
+            <i class="fas fa-spinner fa-spin text-4xl text-[#8f0000] mb-4"></i>
+            <div class="text-gray-600 font-semibold">Loading enrollment data...</div>
+            <div class="text-gray-500 text-sm mt-2">Please wait while we fetch the latest information</div>
+          </div>
+        </td>
+      </tr>
+    `;
+  },
+
+  /**
+   * Render table
+   */
+  renderTable(students) {
+    const tbody = document.getElementById('enrolleesStudentTable');
+    if (!tbody) {
+      console.error('Table body element not found');
+      return;
+    }
+
+    tbody.innerHTML = '';
+
+    students.forEach(student => {
+      const row = document.createElement('tr');
+      row.className = 'hover:bg-gray-50 transition-colors';
+      
+      // Safely access properties with fallbacks
+      const studentId = student.student_id || 'N/A';
+      const fullName = student.full_name || 'N/A';
+      const program = student.enrolled_program || 'N/A';
+      const yearLevel = student.year_level || 'N/A';
+      const status = student.enrollment_status || 'Unknown';
+      const enrollmentDate = student.date_of_enrollment 
+        ? new Date(student.date_of_enrollment).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          })
+        : 'N/A';
+
+      const statusClass = status === 'Pending' 
+        ? 'bg-amber-100 text-amber-800' 
+        : status === 'Enrolled'
+        ? 'bg-green-100 text-green-800'
+        : 'bg-gray-100 text-gray-800';
+
+      row.innerHTML = `
+        <td class="px-6 py-4 text-sm font-medium text-gray-900">${studentId}</td>
+        <td class="px-6 py-4 text-sm font-medium text-gray-900">${fullName}</td>
+        <td class="px-6 py-4 text-sm text-gray-600">${program}</td>
+        <td class="px-6 py-4 text-sm text-gray-600">${yearLevel}</td>
+        <td class="px-6 py-4">
+          <span class="px-3 py-1 text-xs font-semibold rounded-full ${statusClass}">
+            ${status}
+          </span>
+        </td>
+        <td class="px-6 py-4 text-sm text-gray-600">${enrollmentDate}</td>
+      `;
+      
+      tbody.appendChild(row);
+    });
+
+    this.updateCounts(students.length);
+  },
+
+  /**
+   * Update count displays
+   */
+  updateCounts(filteredCount) {
+    const showingCount = document.getElementById('showingCount');
+    const totalCount = document.getElementById('totalCount');
+    
+    if (showingCount) showingCount.textContent = filteredCount;
+    if (totalCount) totalCount.textContent = this.state.allStudents.length;
+  },
+
+  /**
+   * Show error message
+   */
+  showError(message) {
+    const tbody = document.getElementById('enrolleesStudentTable');
+    if (!tbody) return;
+    
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="px-6 py-12 text-center">
+          <div class="flex flex-col items-center justify-center">
+            <div class="text-red-600 text-5xl mb-4">
+              <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="text-red-600 font-semibold mb-2">Error Loading Data</div>
+            <div class="text-gray-600 mb-4">${message}</div>
+            <button onclick="enrolleesManager.refreshData()" class="px-6 py-2 bg-[#8f0000] text-white rounded-lg hover:bg-[#6d0000] transition-colors">
+              <i class="fas fa-redo mr-2"></i>Retry
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+    this.updateCounts(0);
+  },
+
+  /**
+   * Show empty state
+   */
+  showEmptyState() {
+    const tbody = document.getElementById('enrolleesStudentTable');
+    if (!tbody) return;
+    
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" class="px-6 py-12 text-center">
+          <div class="flex flex-col items-center justify-center">
+            <div class="text-gray-400 text-5xl mb-4">
+              <i class="fas fa-inbox"></i>
+            </div>
+            <div class="text-gray-600 font-semibold">No students enrolled yet</div>
+            <div class="text-gray-500 text-sm mt-2">
+              Student enrollment data for ${this.config.activeSemester?.semester_name || 'this semester'} will appear here
+            </div>
+          </div>
+        </td>
+      </tr>
+    `;
+    this.updateCounts(0);
+  },
+
+  /**
+   * Setup filters
+   */
+  setupFilters() {
+    const searchInput = document.getElementById('enrolleesSearchInput');
+    const statusFilter = document.getElementById('enrolleesProgramFilter');
+
+    if (searchInput) {
+      // Remove old listeners by cloning
+      const newSearchInput = searchInput.cloneNode(true);
+      searchInput.parentNode.replaceChild(newSearchInput, searchInput);
+      newSearchInput.addEventListener('input', () => this.filterStudents());
+    }
+
+    if (statusFilter) {
+      // Remove old listeners by cloning
+      const newStatusFilter = statusFilter.cloneNode(true);
+      statusFilter.parentNode.replaceChild(newStatusFilter, statusFilter);
+      newStatusFilter.addEventListener('change', () => this.filterStudents());
+    }
+  },
+
+  /**
+   * Filter students
+   */
+  filterStudents() {
+    const searchInput = document.getElementById('enrolleesSearchInput');
+    const statusFilter = document.getElementById('enrolleesProgramFilter');
+    
+    const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
+    const statusValue = statusFilter ? statusFilter.value : '';
+
+    this.state.filteredStudents = this.state.allStudents.filter(student => {
+      const matchesSearch = !searchTerm || 
+        (student.student_id && student.student_id.toLowerCase().includes(searchTerm)) ||
+        (student.full_name && student.full_name.toLowerCase().includes(searchTerm)) ||
+        (student.enrolled_program && student.enrolled_program.toLowerCase().includes(searchTerm));
+      
+      const matchesStatus = !statusValue || 
+        (student.enrollment_status && student.enrollment_status === statusValue);
+      
+      return matchesSearch && matchesStatus;
+    });
+
+    this.renderTable(this.state.filteredStudents);
+  },
+
+  /**
+   * Refresh data
+   */
+  async refreshData() {
+    console.log('Refreshing enrollment data...');
+    this.config.semesterId = null;
+    this.config.activeSemester = null;
+    await this.fetchActiveSemester();
+    await this.loadEnrollmentData();
+  },
+
+  /**
+   * Initialize
+   */
+  async init() {
+    console.log('Enrollees Manager initialized');
+    await this.fetchActiveSemester();
+    await this.loadEnrollmentData();
+  }
+};
+
+// Navigation: Back to enrollment screen
+document.getElementById('backToEnrollmentBtn')?.addEventListener('click', function() {
+  // Hide enrollees list screen
+  document.getElementById('enrolleesListScreen')?.classList.add('hidden');
+  
+  // Show enrollment screen
+  const enrollmentScreen = document.getElementById('enrolmentScreen');
+  if (enrollmentScreen) {
+    enrollmentScreen.classList.remove('hidden');
+  }
+});
+
+// Load data when screen becomes visible
+document.addEventListener('DOMContentLoaded', function() {
+  // Listen for when the enrollees list screen becomes visible
+  const observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(mutation) {
+      if (mutation.attributeName === 'class') {
+        const enrolleesScreen = document.getElementById('enrolleesListScreen');
+        if (enrolleesScreen && !enrolleesScreen.classList.contains('hidden')) {
+          // Initialize on first show
+          if (!enrolleesManager.config.semesterId) {
+            enrolleesManager.init();
+          } else {
+            // Refresh data on subsequent shows
+            enrolleesManager.loadEnrollmentData();
+          }
+        }
+      }
+    });
+  });
+
+  const enrolleesScreen = document.getElementById('enrolleesListScreen');
+  if (enrolleesScreen) {
+    observer.observe(enrolleesScreen, { attributes: true });
+  }
+});
+</script>
+</document_content>
