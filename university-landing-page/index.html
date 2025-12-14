@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manuel S. Enverga University Foundation-Candelaria Inc.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Barlow', sans-serif;
+            background: #ffffff;
+        }
+        
+        /* Animated gradient backgrounds */
+        .gradient-bg {
+            background: linear-gradient(-45deg, #8f0000, #b30000, #d4af37, #8f0000);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Glass morphism effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+        
+        .glass-maroon {
+            background: rgba(143, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        
+        /* Hero section with elegant background */
+        .hero-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 50%, #fff9e6 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: particles 20s linear infinite;
+        }
+        
+        @keyframes particles {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* Golden accent glow */
+        .gold-glow {
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
+        }
+        
+        .gold-text {
+            background: linear-gradient(135deg, #d4af37 0%, #f4e5a1 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .maroon-text {
+            color: #8f0000;
+        }
+        
+        /* Enhanced program cards */
+        .program-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .program-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .program-card:hover::before {
+            left: 100%;
+        }
+        
+        .program-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(212, 175, 55, 0.3), 0 0 40px rgba(143, 0, 0, 0.2);
+        }
+        
+        /* Featured cards with 3D effect */
+        .featured-card {
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            transform-style: preserve-3d;
+            background: white;
+        }
+        
+        .featured-card:hover {
+            transform: translateY(-15px) rotateX(2deg);
+            box-shadow: 0 30px 60px rgba(143, 0, 0, 0.2), 0 0 50px rgba(212, 175, 55, 0.3);
+        }
+        
+        .featured-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(212, 175, 55, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.6s;
+        }
+        
+        .featured-card:hover::after {
+            opacity: 1;
+        }
+        
+        /* Buttons with golden accent */
+        .btn-primary {
+            background: linear-gradient(135deg, #8f0000 0%, #b30000 50%, #8f0000 100%);
+            background-size: 200% 200%;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(143, 0, 0, 0.3);
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.4), transparent);
+            transition: left 0.6s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            background-position: 100% 0;
+            box-shadow: 0 15px 40px rgba(143, 0, 0, 0.5), 0 0 30px rgba(212, 175, 55, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #f4e5a1 50%, #d4af37 100%);
+            background-size: 200% 200%;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);
+        }
+        
+        .btn-gold:hover {
+            background-position: 100% 0;
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        /* Tab styling */
+        .login-tab {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            position: relative;
+        }
+        
+        .login-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #8f0000, #d4af37);
+            transition: width 0.3s ease;
+        }
+        
+        .login-tab.active::after {
+            width: 100%;
+        }
+        
+        .login-tab.active {
+            color: #8f0000;
+        }
+        
+        /* Nav link animation */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #8f0000, #d4af37);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* Mobile menu */
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+        
+        .mobile-menu.active {
+            max-height: 500px;
+        }
+        
+        /* Stat badges with animation */
+        .stat-badge {
+            background: linear-gradient(135deg, #d4af37 0%, #f4e5a1 50%, #d4af37 100%);
+            animation: pulse-gold 2s infinite;
+            box-shadow: 0 5px 25px rgba(212, 175, 55, 0.5);
+        }
+        
+        @keyframes pulse-gold {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 5px 25px rgba(212, 175, 55, 0.5);
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 0 8px 35px rgba(212, 175, 55, 0.7);
+            }
+        }
+        
+        /* Input styling */
+        .form-input {
+            transition: all 0.3s ease;
+            border: 2px solid #e5e7eb;
+            background: white;
+        }
+        
+        .form-input:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+        
+        /* Section dividers with golden line */
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+            margin: 3rem 0;
+        }
+        
+        /* Floating animation for hero image */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f5f5f5;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #8f0000, #d4af37);
+            border-radius: 6px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #b30000, #f4e5a1);
+        }
+        
+        /* Maroon background sections */
+        .maroon-bg {
+            background: linear-gradient(135deg, #8f0000 0%, #b30000 100%);
+        }
+        
+        .maroon-light-bg {
+            background: linear-gradient(135deg, #f8f0f0 0%, #fff9e6 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header/Navbar -->
+    <header class="glass fixed w-full top-0 z-50 shadow-xl border-b border-gold-200">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <img src="/src/university-landing-page/images/school_logo.png" alt="University Logo" class="h-16 w-16 gold-glow rounded-full">
+                    <div>
+                        <h1 class="maroon-text font-bold text-lg md:text-xl leading-tight">Manuel S. Enverga University Foundation</h1>
+                        <p class="gold-text text-xs md:text-sm font-semibold">Candelaria Inc. • Quezon, Philippines</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-8 items-center">
+                    <a href="#" class="nav-link text-gray-700 hover:text-[#8f0000] font-semibold">Home</a>
+                    <a href="#" class="nav-link text-gray-700 hover:text-[#8f0000] font-semibold">About</a>
+                    <a href="#" class="nav-link text-gray-700 hover:text-[#8f0000] font-semibold">Programs</a>
+                    <a href="#application" class="btn-gold text-gray-900 font-bold px-6 py-2 rounded-full">
+                        <i class="fas fa-graduation-cap mr-2"></i>Apply Now
+                    </a>
+                </nav>
+                <button id="mobileMenuBtn" class="md:hidden text-[#8f0000]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="mobile-menu md:hidden">
+                <nav class="flex flex-col space-y-4 pt-6 pb-4">
+                    <a href="#" class="text-gray-700 hover:text-[#8f0000] font-semibold">Home</a>
+                    <a href="#" class="text-gray-700 hover:text-[#8f0000] font-semibold">About</a>
+                    <a href="#" class="text-gray-700 hover:text-[#8f0000] font-semibold">Programs</a>
+                    <a href="#application" class="btn-gold text-[#8f0000] font-bold px-6 py-3 rounded-full text-center">Apply Now</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section pt-32 pb-20 relative">
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="flex flex-col md:flex-row items-center gap-16">
+                <div class="md:w-1/2 space-y-8">
+                    <div class="stat-badge inline-block px-6 py-3 rounded-full text-gray-900 text-sm font-bold">
+                        <i class="fas fa-trophy mr-2"></i>Excellence Since 1948
+                    </div>
+                    <h2 class="maroon-text text-6xl md:text-7xl font-black leading-tight">
+                        For <span class="gold-text">God</span><br>
+                        and<br>
+                        <span class="gold-text">Glory</span>
+                    </h2>
+                    <p class="text-gray-700 text-xl leading-relaxed">Where innovation meets education. Begin your academic journey with a hassle-free admission experience and join a community that shapes tomorrow's leaders.</p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#application" class="btn-primary inline-flex items-center justify-center text-white font-bold px-8 py-4 rounded-full text-lg">
+                            <i class="fas fa-rocket mr-2"></i>Start Your Journey
+                        </a>
+                        <a href="#programs" class="btn-gold inline-flex items-center justify-center text-gray-900 font-bold px-8 py-4 rounded-full text-lg">
+                            <i class="fas fa-book-open mr-2"></i>Explore Programs
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-1/2">
+                    <img src="/src/university-landing-page/images/School_cut.png" alt="University Campus" class="w-full h-auto rounded-3xl shadow-2xl gold-glow float-animation">
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down text-[#d4af37] text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- University Banner -->
+    <section class="py-16 maroon-light-bg">
+        <div class="container mx-auto px-4">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden gold-glow">
+                <div class="flex items-center p-8 border-b border-[#d4af37] border-opacity-30">
+                    <img src="/src/university-landing-page/images/school_logo.png" alt="University Emblem" class="h-20 mr-4 gold-glow rounded-full">
+                    <div>
+                        <h3 class="maroon-text font-bold text-3xl mb-1">ENVERGA UNIVERSITY CANDELARIA</h3>
+                        <p class="gold-text text-sm font-semibold">Pioneering Excellence in Education</p>
+                    </div>
+                </div>
+                <div class="gradient-bg p-12">
+                    <h2 class="text-white text-4xl md:text-5xl font-black text-center mb-8">
+                        EDUCATION. <span class="text-[#f4e5a1]">EMPOWERMENT.</span> EXCELLENCE.
+                    </h2>
+                    <img src="/src/university-landing-page/images/background.jpg" alt="University Students" class="w-full h-auto rounded-2xl shadow-2xl">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Programs Section -->
+    <section id="programs" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="maroon-text text-5xl md:text-6xl font-black mb-4">
+                    Explore Our <span class="gold-text">Programs</span>
+                </h2>
+                <p class="text-gray-600 text-xl max-w-3xl mx-auto">Discover world-class education across various disciplines designed to shape future leaders</p>
+                <div class="section-divider"></div>
+            </div>
+            
+            <!-- Featured Programs -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-16">
+                <div class="featured-card rounded-3xl overflow-hidden shadow-xl">
+                    <div class="h-64 overflow-hidden">
+                        <img src="/src/university-landing-page/images/program1.png" alt="Computer Science Program" class="w-full h-full object-cover transform transition duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-8">
+                        <div class="inline-block bg-gradient-to-r from-[#8f0000] to-[#d4af37] text-white px-4 py-2 rounded-full text-xs font-bold mb-4">
+                            FEATURED PROGRAM
+                        </div>
+                        <h3 class="maroon-text font-bold text-xl mb-4 uppercase">Join the Brightest Minds in Design and Development of Computing Solutions</h3>
+                        <p class="text-gray-700 font-semibold mb-4">Bachelor of Science in Computer Science</p>
+                        <a href="#" class="inline-flex items-center text-[#d4af37] font-bold hover:text-[#8f0000] transition">
+                            Learn More <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="featured-card rounded-3xl overflow-hidden shadow-xl">
+                    <div class="h-64 overflow-hidden">
+                        <img src="/src/university-landing-page/images/program2.png" alt="Engineering Program" class="w-full h-full object-cover transform transition duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-8">
+                        <div class="inline-block bg-gradient-to-r from-[#8f0000] to-[#d4af37] text-white px-4 py-2 rounded-full text-xs font-bold mb-4">
+                            FEATURED PROGRAM
+                        </div>
+                        <h3 class="maroon-text font-bold text-xl mb-4 uppercase">Innovate. Create. Automate.</h3>
+                        <p class="text-gray-700 font-semibold mb-4">Engineering Programs</p>
+                        <a href="#" class="inline-flex items-center text-[#d4af37] font-bold hover:text-[#8f0000] transition">
+                            Learn More <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="featured-card rounded-3xl overflow-hidden shadow-xl">
+                    <div class="h-64 overflow-hidden">
+                        <img src="/src/university-landing-page/images/program3.png" alt="Business Program" class="w-full h-full object-cover transform transition duration-500 hover:scale-110">
+                    </div>
+                    <div class="p-8">
+                        <div class="inline-block bg-gradient-to-r from-[#8f0000] to-[#d4af37] text-white px-4 py-2 rounded-full text-xs font-bold mb-4">
+                            FEATURED PROGRAM
+                        </div>
+                        <h3 class="maroon-text font-bold text-xl mb-4 uppercase">Shape the Future of Business</h3>
+                        <p class="text-gray-700 font-semibold mb-4">Bachelor of Science in Business Administration</p>
+                        <a href="#" class="inline-flex items-center text-[#d4af37] font-bold hover:text-[#8f0000] transition">
+                            Learn More <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Program Cards Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-laptop-code text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Computer Science</h4>
+                    <p class="text-xs text-gray-600">Cutting-edge computing education</p>
+                </div>
+                
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-cogs text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Engineering</h4>
+                    <p class="text-xs text-gray-600">Build the future with innovation</p>
+                </div>
+                
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-briefcase text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Business Admin</h4>
+                    <p class="text-xs text-gray-600">Leadership in management</p>
+                </div>
+                
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-chalkboard-teacher text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Education</h4>
+                    <p class="text-xs text-gray-600">Shape future educators</p>
+                </div>
+                
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-heartbeat text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Nursing</h4>
+                    <p class="text-xs text-gray-600">Healthcare excellence</p>
+                </div>
+                
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-balance-scale text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Criminology</h4>
+                    <p class="text-xs text-gray-600">Justice and law enforcement</p>
+                </div>
+                
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-flask text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Sciences</h4>
+                    <p class="text-xs text-gray-600">Explore scientific frontiers</p>
+                </div>
+                
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-paint-brush text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Arts & Design</h4>
+                    <p class="text-xs text-gray-600">Creative expression</p>
+                </div>
+                
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-hotel text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Hospitality</h4>
+                    <p class="text-xs text-gray-600">Tourism and management</p>
+                </div>
+                
+                <div class="program-card p-6 rounded-2xl shadow-lg">
+                    <div class="bg-gradient-to-br from-[#8f0000] to-[#d4af37] w-14 h-14 rounded-xl flex items-center justify-center mb-4 gold-glow">
+                        <i class="fas fa-calculator text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-base font-bold text-gray-800 mb-2">Accountancy</h4>
+                    <p class="text-xs text-gray-600">Financial expertise</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Application Process Section -->
+    <section class="gradient-bg py-20 relative overflow-hidden">
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="flex flex-col md:flex-row items-center gap-16">
+                <div class="md:w-1/2">
+                    <img src="/src/university-landing-page/images/mockups.png" alt="Application on Devices" class="w-full h-auto drop-shadow-2xl">
+                </div>
+                <div class="md:w-1/2 space-y-8">
+                    <h2 class="text-white text-4xl md:text-5xl font-black">Explore Excellence,<br><span class="text-[#f4e5a1]">Apply with Ease</span></h2>
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-6 bg-white bg-opacity-20 backdrop-blur-lg p-6 rounded-2xl">
+                            <div class="bg-[#d4af37] rounded-full p-3 flex-shrink-0">
+                                <i class="fas fa-check text-white text-xl"></i>
+                            </div>
+                            <p class="text-white text-lg">Our online admission portal is simple to start your journey</p>
+                        </div>
+                        <div class="flex items-start gap-6 bg-white bg-opacity-20 backdrop-blur-lg p-6 rounded-2xl">
+                            <div class="bg-[#d4af37] rounded-full p-3 flex-shrink-0">
+                                <i class="fas fa-check text-white text-xl"></i>
+                            </div>
+                            <p class="text-white text-lg">Be part of the country's finest forward-thinking universities</p>
+                        </div>
+                        <div class="flex items-start gap-6 bg-white bg-opacity-20 backdrop-blur-lg p-6 rounded-2xl">
+                            <div class="bg-[#d4af37] rounded-full p-3 flex-shrink-0">
+                                <i class="fas fa-check text-white text-xl"></i>
+                            </div>
+                            <p class="text-white text-lg">Fast, secure, and transparent process</p>
+                        </div>
+                        <div class="flex items-start gap-6 bg-white bg-opacity-20 backdrop-blur-lg p-6 rounded-2xl">
+                            <div class="bg-[#d4af37] rounded-full p-3 flex-shrink-0">
+                                <i class="fas fa-check text-white text-xl"></i>
+                            </div>
+                            <p class="text-white text-lg">Join a community that shapes tomorrow's leaders</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Application Form Section -->
+    <section id="application" class="py-20 maroon-light-bg">
+        <div class="container mx-auto px-4">
+            <div class="max-w-6xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden gold-glow">
+                <div class="flex flex-col md:flex-row">
+                    <!-- Form Section -->
+                    <div class="md:w-3/5 p-12">
+                        <div class="mb-8">
+                            <h2 class="maroon-text text-4xl font-black mb-2">Get Started <span class="gold-text">Now</span></h2>
+                            <p class="text-gray-600 text-lg">Choose your application type and begin your journey to excellence</p>
+                        </div>
+
+                        <!-- Login Type Tabs -->
+                        <div class="flex gap-8 mb-10 border-b border-gray-200">
+                            <button class="login-tab active pb-4 font-bold text-xl text-[#8f0000]" data-tab="admission">
+                                <i class="fas fa-user-graduate mr-2"></i>Admission
+                            </button>
+                            <button class="login-tab pb-4 font-bold text-xl text-gray-400" data-tab="enrollment">
+                                <i class="fas fa-book-open mr-2"></i>Enrollment
+                            </button>
+                        </div>
+
+                        <!-- Admission Form -->
+                        <form id="admissionForm" class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-3">Email Address</label>
+                                <input type="email" required class="form-input w-full px-5 py-4 text-gray-800 border-gray-300 rounded-xl focus:outline-none transition">
+                            </div>
+                            <div class="flex items-start">
+                                <input type="checkbox" id="admissionTerms" required class="mt-1 mr-3 w-5 h-5 text-[#d4af37] bg-white border-gray-300 focus:ring-[#d4af37]">
+                                <label for="admissionTerms" class="text-sm text-gray-600">I agree to the terms and conditions and privacy policy of MSEUF</label>
+                            </div>
+                            <button type="submit" class="btn-primary w-full text-white font-bold py-5 rounded-xl text-lg">
+                                <i class="fas fa-rocket mr-2"></i>Sign Up for Admission
+                            </button>
+                            <p class="text-center text-sm text-gray-600">
+                                Already have an account? <a href="#" class="text-[#d4af37] hover:underline font-bold">Sign In</a>
+                            </p>
+                        </form>
+
+                        <!-- Enrollment Form (Hidden by default) -->
+                        <form id="enrollmentForm" class="space-y-6 hidden">
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-3">Student Email Address</label>
+                                <input type="email" required class="form-input w-full px-5 py-4 text-gray-800 border-gray-300 rounded-xl focus:outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-gray-700 mb-3">Student ID Number</label>
+                                <input type="text" placeholder="Enter your student ID" required class="form-input w-full px-5 py-4 text-gray-800 border-gray-300 rounded-xl focus:outline-none transition">
+                            </div>
+                            <div class="flex items-start">
+                                <input type="checkbox" id="enrollmentTerms" required class="mt-1 mr-3 w-5 h-5 text-[#d4af37] bg-white border-gray-300 focus:ring-[#d4af37]">
+                                <label for="enrollmentTerms" class="text-sm text-gray-600">I agree to the terms and conditions and privacy policy of MSEUF</label>
+                            </div>
+                            <button type="submit" class="btn-primary w-full text-white font-bold py-5 rounded-xl text-lg">
+                                <i class="fas fa-book-open mr-2"></i>Sign Up for Enrollment
+                            </button>
+                            <p class="text-center text-sm text-gray-600">
+                                Already enrolled? <a href="#" class="text-[#d4af37] hover:underline font-bold">Sign In</a>
+                            </p>
+                        </form>
+                    </div>
+
+                    <!-- Logo Section -->
+                    <div class="md:w-2/5 gradient-bg p-12 flex flex-col items-center justify-center text-white relative overflow-hidden">
+                        <div class="relative z-10">
+                            <img src="/src/university-landing-page/images/school_logo.png" alt="University Seal" class="w-56 h-56 mb-8 gold-glow rounded-full">
+                            <h3 class="text-3xl font-black text-center mb-3">Welcome to <span class="text-[#f4e5a1]">MSEUF</span></h3>
+                            <p class="text-center text-lg opacity-90 mb-6">Your journey to excellence begins here</p>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-center gap-3 text-sm">
+                                    <i class="fas fa-check-circle text-[#d4af37]"></i>
+                                    <span>Accredited Programs</span>
+                                </div>
+                                <div class="flex items-center justify-center gap-3 text-sm">
+                                    <i class="fas fa-check-circle text-[#d4af37]"></i>
+                                    <span>Expert Faculty</span>
+                                </div>
+                                <div class="flex items-center justify-center gap-3 text-sm">
+                                    <i class="fas fa-check-circle text-[#d4af37]"></i>
+                                    <span>Modern Facilities</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#8f0000] py-16 border-t border-[#d4af37]">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+                <div>
+                    <h4 class="font-bold text-white mb-6 text-lg">About Us</h4>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Our Story</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Mission & Vision</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Leadership</a>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-6 text-lg">Admissions</h4>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Apply Now</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Requirements</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Scholarships</a>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-6 text-lg">Academics</h4>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Programs</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Faculties</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Calendar</a>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-6 text-lg">Research</h4>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Publications</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Projects</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Labs</a>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-6 text-lg">Student Life</h4>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Campus Events</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Organizations</a>
+                    <a href="#" class="block text-sm text-gray-200 hover:text-[#d4af37] mb-3 transition">Sports</a>
+                </div>
+            </div>
+            
+            <div class="h-px bg-gradient-to-r from-transparent via-[#d4af37] to-transparent mb-8"></div>
+            
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center gap-4">
+                    <img src="/src/university-landing-page/images/school_logo.png" alt="Logo" class="h-12 w-12 gold-glow rounded-full">
+                    <div>
+                        <p class="text-white font-bold">Manuel S. Enverga University Foundation</p>
+                        <p class="text-[#d4af37] text-sm font-semibold">Candelaria Inc.</p>
+                    </div>
+                </div>
+                <div class="flex gap-6">
+                    <a href="#" class="bg-white bg-opacity-20 hover:bg-[#d4af37] text-white w-12 h-12 rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </a>
+                    <a href="#" class="bg-white bg-opacity-20 hover:bg-[#d4af37] text-white w-12 h-12 rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="bg-white bg-opacity-20 hover:bg-[#d4af37] text-white w-12 h-12 rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-linkedin text-xl"></i>
+                    </a>
+                    <a href="#" class="bg-white bg-opacity-20 hover:bg-[#d4af37] text-white w-12 h-12 rounded-full flex items-center justify-center transition">
+                        <i class="fab fa-youtube text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center">
+                <p class="text-sm text-gray-200">© 2023 Manuel S. Enverga University Foundation-Candelaria Inc. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+        });
+
+        // Tab switching functionality
+        const tabs = document.querySelectorAll('.login-tab');
+        const admissionForm = document.getElementById('admissionForm');
+        const enrollmentForm = document.getElementById('enrollmentForm');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => {
+                    t.classList.remove('active');
+                    t.classList.add('text-gray-400');
+                    t.classList.remove('text-[#8f0000]');
+                });
+                this.classList.add('active');
+                this.classList.remove('text-gray-400');
+                this.classList.add('text-[#8f0000]');
+
+                const tabType = this.getAttribute('data-tab');
+                if (tabType === 'admission') {
+                    admissionForm.classList.remove('hidden');
+                    enrollmentForm.classList.add('hidden');
+                } else {
+                    admissionForm.classList.add('hidden');
+                    enrollmentForm.classList.remove('hidden');
+                }
+            });
+        });
+
+        // Admission form submission
+        document.getElementById('admissionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = this.querySelector('input[type="email"]').value;
+            const termsChecked = document.getElementById('admissionTerms').checked;
+
+            if (!termsChecked) {
+                alert('Please agree to our terms and conditions');
+                return;
+            }
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending...';
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append("email", email);
+                formData.append("type", "admission");
+
+                const response = await fetch('https://script.google.com/macros/s/AKfycbwL7EwAA9ETCeoURXmIHhNSQWB-rJC50Xcb2Js34D8Sr0xmtEHlPNyx2P6FBBVC2btNiQ/exec', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formData.toString()
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+
+                alert('✓ ' + result.message + '\n\nWelcome to MSEUF! Check your email for next steps.');
+                this.reset();
+            } catch (error) {
+                console.error('Error:', error);
+                alert("Submission failed: " + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        // Enrollment form submission
+        document.getElementById('enrollmentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = this.querySelector('input[type="email"]').value;
+            const studentId = this.querySelector('input[type="text"]').value;
+            const termsChecked = document.getElementById('enrollmentTerms').checked;
+
+            if (!termsChecked) {
+                alert('Please agree to our terms and conditions');
+                return;
+            }
+
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append("email", email);
+                formData.append("studentId", studentId);
+                formData.append("type", "enrollment");
+
+                const response = await fetch('https://script.google.com/macros/s/AKfycbwL7EwAA9ETCeoURXmIHhNSQWB-rJC50Xcb2Js34D8Sr0xmtEHlPNyx2P6FBBVC2btNiQ/exec', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formData.toString()
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+
+                alert('✓ Enrollment registration successful!\n\nCheck your email for enrollment details and next steps.');
+                this.reset();
+            } catch (error) {
+                console.error('Error:', error);
+                alert("Enrollment submission failed: " + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    // Close mobile menu if open
+                    document.getElementById('mobileMenu').classList.remove('active');
+                }
+            });
+        });
+
+        // Add scroll animation for elements
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe program cards and featured cards
+        document.querySelectorAll('.program-card, .featured-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+
+        // Parallax effect for hero section
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const parallaxElements = document.querySelectorAll('.float-animation');
+            parallaxElements.forEach(el => {
+                const speed = 0.3;
+                el.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        });
+    </script>
+</body>
+</html>
